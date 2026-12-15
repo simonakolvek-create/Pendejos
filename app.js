@@ -90,7 +90,17 @@ function error(e) {
 }
 
 // ---------- Arranque ----------
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(console.error);
+if ("serviceWorker" in navigator) {
+  const habiaVersion = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").catch(console.error);
+  // Cuando publico una versión nueva, la app se actualiza sola (sin tener que cerrarla)
+  let recargando = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!habiaVersion || recargando || document.querySelector(".velo, .juego")) return;
+    recargando = true;
+    location.reload();
+  });
+}
 
 async function iniciar() {
   document.title = C.nombreApp || "Pendejos";
@@ -123,7 +133,9 @@ function arrancarSesion() {
 }
 
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && st.usuario) cargarTodo();
+  if (document.visibilityState !== "visible" || !st.usuario) return;
+  navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {});
+  cargarTodo().then(() => { if (st.yo && !document.querySelector(".velo, .juego")) veredictoAutomatico(() => {}); });
 });
 
 // ---------- Datos ----------
