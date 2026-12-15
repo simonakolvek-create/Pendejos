@@ -505,3 +505,24 @@ body.enChat main { padding-bottom: calc(env(safe-area-inset-bottom) + 150px); }
 .tOps button.ok { background: #2f7d4c; border-color: #2f7d4c; }
 .tOps button.no { background: #a8402e; border-color: #a8402e; }
 .tAviso { text-align: center; font-size: 1.3rem; font-weight: 800; margin-top: 16px; }
+
+/* ---------- Veredicto de la pregunta del día ---------- */
+.veredicto { position: relative; text-align: center; padding: 4px 2px 0; overflow: hidden; }
+.veredicto > *:not(.confeti) { position: relative; z-index: 1; }
+.veredicto h3 { position: relative; font-size: 1.15rem; line-height: 1.3; margin: 8px 0 14px; }
+.confeti { position: absolute; inset: -20px 0 0; pointer-events: none; z-index: 0; }
+.confeti i { position: absolute; top: -20px; width: 8px; height: 14px; border-radius: 2px; opacity: 0; animation: caer linear 1 forwards; }
+@keyframes caer { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(520px) rotate(540deg); } }
+.vGanadores { position: relative; display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+.vGanador { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.vGanador b { font-size: 1.3rem; }
+.vGanador .avatar { box-shadow: 0 0 0 4px #ffe27a, 0 8px 24px rgba(242,185,59,.5); animation: vPop .5s cubic-bezier(.2,1.6,.4,1) both; }
+.vGanador .corona { position: absolute; top: -18px; font-size: 1.8rem; z-index: 2; animation: latido 1.6s ease-in-out infinite; }
+@keyframes vPop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.vTitulo { position: relative; font-weight: 800; font-size: 1.05rem; color: var(--texto) !important; margin: 10px 0 12px !important; }
+.vLista { position: relative; text-align: left; background: var(--fondo); border-radius: 14px; padding: 6px 12px; margin-bottom: 14px; }
+.vFila { padding: 8px 0; border-bottom: 1px dashed var(--borde); }
+.vFila:last-child { border-bottom: 0; }
+.vFila small { display: block; color: var(--gris); font-size: .8rem; margin-top: 2px; }
+.lineaVeredicto { display: block; width: 100%; margin-top: 12px; padding: 10px 12px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #fff4c7, #ffe9a6); font-size: .88rem; text-align: left; color: var(--texto); }
+.lineaVeredicto span { float: right; font-weight: 700; font-size: .8rem; margin-left: 8px; }

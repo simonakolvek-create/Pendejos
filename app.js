@@ -1665,7 +1665,7 @@ document.addEventListener("change", (e) => {
 
 // ---------- Clics globales ----------
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-reac],[data-coment],[data-rsvp],[data-mvp],[data-resumen],[data-jugadores],[data-wa],[data-intercambio],[data-adviento],[data-agendarpadel],[data-album],[data-pregunta],[data-cambiarpregunta],[data-chismes],[data-jugar],[data-perfil],[data-reto],[data-retar],[data-ligatab],[data-editarmeta]");
+  const t = e.target.closest("[data-reac],[data-coment],[data-rsvp],[data-mvp],[data-resumen],[data-jugadores],[data-wa],[data-intercambio],[data-adviento],[data-agendarpadel],[data-album],[data-pregunta],[data-cambiarpregunta],[data-chismes],[data-jugar],[data-perfil],[data-reto],[data-retar],[data-ligatab],[data-editarmeta],[data-veredicto]");
   if (!t) return;
   if (t.dataset.reac) { const [tipo, id, em] = t.dataset.reac.split("|"); toggleReaccion(tipo, id, em); }
   else if (t.dataset.coment) { const [tipo, id] = t.dataset.coment.split("|"); verComentarios(tipo, id); }
@@ -1686,6 +1686,7 @@ document.addEventListener("click", (e) => {
   else if (t.dataset.retar) { const [j, p] = t.dataset.retar.split("|"); elegirRetado(j, Number(p)); }
   else if (t.dataset.ligatab) { st.ligaTab = t.dataset.ligatab; pintar(); }
   else if (t.dataset.editarmeta) editarMeta();
+  else if (t.dataset.veredicto) verVeredicto();
   else if (t.dataset.perfil) verPerfil(t.dataset.perfil);
 });
 
@@ -1906,11 +1907,12 @@ function bienvenida() {
   let primeraVez = false;
   try {
     primeraVez = !localStorage.getItem("pdj_onboard_" + st.yo);
-    if (!primeraVez && localStorage.getItem(clave) === hoy) return;
+    if (!primeraVez && localStorage.getItem(clave) === hoy) return veredictoAutomatico(() => {});
   } catch { return; }
   const yo = st.amigos.find((a) => a.id === st.yo);
   if (!yo) return;
   if (primeraVez) return primerInicio(yo, () => { try { localStorage.setItem("pdj_onboard_" + st.yo, "1"); localStorage.setItem(clave, hoy); } catch {} });
+  if (!st.veredictoRevisado) { st.veredictoRevisado = true; return veredictoAutomatico(() => bienvenida()); }
   const h = new Date().getHours();
   const saludo = h < 13 ? "¡Buenos días" : h < 20 ? "¡Buenas tardes" : "¡Buenas noches";
   const v = hoja(`
@@ -2238,11 +2240,67 @@ function verAlbum(partidoId) {
 }
 
 // ---------- ¿Quién es más probable que…? ----------
-function preguntaDelDia() {
+function preguntaDe(fecha) {
   if (!st.preguntas.length) return null;
-  const d = new Date();
-  const dia = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
-  return st.preguntas[(dia + d.getFullYear()) % st.preguntas.length].texto;
+  const [y, m, d] = fecha.split("-").map(Number);
+  const dia = Math.round((new Date(y, m - 1, d) - new Date(y, 0, 0)) / 864e5);
+  return st.preguntas[(dia + y) % st.preguntas.length].texto;
+}
+const preguntaDelDia = () => preguntaDe(hoyISO());
+
+// Resultado del último día con votos (antes de hoy)
+function veredictoPendiente() {
+  const hoy = hoyISO();
+  const fechas = [...new Set(st.votosPregunta.filter((v) => v.fecha < hoy).map((v) => v.fecha))].sort();
+  const fecha = fechas.at(-1);
+  if (!fecha) return null;
+  const votos = st.votosPregunta.filter((v) => v.fecha === fecha);
+  const cuenta = {};
+  for (const v of votos) cuenta[v.votado] = (cuenta[v.votado] || 0) + 1;
+  const filas = Object.entries(cuenta).sort((a, b) => b[1] - a[1]);
+  const max = filas[0][1];
+  return { fecha, texto: preguntaDe(fecha), votos, filas, max, ganadores: filas.filter(([, n]) => n === max).map(([id]) => id) };
+}
+function textoGanadores(r) {
+  const ns = r.ganadores.map((id) => nombre(id));
+  return ns.length === 1 ? ns[0] : ns.slice(0, -1).join(", ") + " y " + ns.at(-1);
+}
+function lineaVeredicto() {
+  const r = veredictoPendiente();
+  if (!r) return "";
+  const cuando = r.fecha === iso(new Date(Date.now() - 864e5)) ? "Ayer" : fechaCorta(r.fecha);
+  return `<button class="lineaVeredicto" data-veredicto="1">${cuando}: ${r.ganadores.length > 1 ? "🤝" : "👑"} <b>${esc(textoGanadores(r))}</b> <span>Ver resultado →</span></button>`;
+}
+function verVeredicto(alCerrar = () => {}) {
+  const r = veredictoPendiente();
+  if (!r) return alCerrar();
+  try { localStorage.setItem("pdj_veredicto_" + st.yo, r.fecha); } catch {}
+  const empate = r.ganadores.length > 1;
+  const cuando = r.fecha === iso(new Date(Date.now() - 864e5)) ? "de ayer" : "del " + fechaCorta(r.fecha);
+  const conf = Array.from({ length: 44 }, (_, i) => `<i style="left:${Math.random() * 100}%;animation-delay:${(Math.random() * 1.2).toFixed(2)}s;animation-duration:${(2.2 + Math.random() * 1.6).toFixed(2)}s;background:${["#d97757", "#ffe27a", "#141413", "#f2b93b", "#e8e6dc"][i % 5]};transform:rotate(${Math.round(Math.random() * 360)}deg)"></i>`).join("");
+  const porQuien = (id) => r.votos.filter((v) => v.votado === id).map((v) => nombre(v.votante));
+  const v = hoja(`
+    <div class="veredicto">
+      <div class="confeti">${conf}</div>
+      <small class="etq">🤔 EL VEREDICTO ${cuando.toUpperCase()}</small>
+      <h3>${esc(r.texto || "")}</h3>
+      <div class="vGanadores">${r.ganadores.map((id) => `<div class="vGanador"><span class="corona">${empate ? "🤝" : "👑"}</span>${avatar(st.amigos.find((a) => a.id === id), "enorme")}<b>${esc(nombre(id))}</b></div>`).join("")}</div>
+      <p class="vTitulo">${empate ? `¡Empate con ${r.max} votos cada uno!` : `¡Ganó con ${r.max} voto${r.max === 1 ? "" : "s"}! 🎉`}</p>
+      <div class="vLista">${r.filas.map(([id, n]) => `<div class="vFila"><span>${r.ganadores.includes(id) ? "👑 " : ""}<b>${esc(nombre(id))}</b> · ${n}</span><small>votaron: ${porQuien(id).map(esc).join(", ")}</small></div>`).join("")}</div>
+      <button class="btn primario ancho" id="vHoy">¡Ahora vota la de hoy! 🤔</button>
+    </div>`);
+  let cerrado = false;
+  const cerrar = () => { if (cerrado) return; cerrado = true; cerrarHoja(); alCerrar(); };
+  $("#vHoy", v).onclick = () => { cerrar(); st.tab = "inicio"; pintar(); setTimeout(() => document.querySelector(".tarjeta.pregunta")?.scrollIntoView({ behavior: "smooth", block: "center" }), 150); };
+  v.addEventListener("click", (e) => { if (e.target === v) cerrar(); });
+}
+// Sale una vez, la primera vez que abres la app desde las 8:00
+function veredictoAutomatico(despues) {
+  const r = veredictoPendiente();
+  let visto = null;
+  try { visto = localStorage.getItem("pdj_veredicto_" + st.yo); } catch {}
+  if (!r || visto === r.fecha || new Date().getHours() < 8) return despues();
+  verVeredicto(despues);
 }
 function tarjetaPregunta() {
   const texto = preguntaDelDia();
@@ -2262,7 +2320,7 @@ function tarjetaPregunta() {
     cuerpo = `${filas.map(([id, n], i) => `<div class="voto ${i === 0 ? "top" : ""}"><span>${i === 0 ? "👑 " : ""}${esc(nombre(id))}</span><i style="width:${Math.round((n / max) * 100)}%"></i><b>${n}</b></div>`).join("")}
       <small class="sub">${votos.length} de ${st.amigos.length} han votado · tú votaste por ${esc(nombre(mio.votado))} · <button class="enlace mini" data-cambiarpregunta="1">cambiar</button></small>`;
   }
-  return `<section class="tarjeta pregunta"><small class="etq">🤔 PREGUNTA DEL DÍA</small><h3>${esc(texto)}</h3>${cuerpo}</section>`;
+  return `<section class="tarjeta pregunta"><small class="etq">🤔 PREGUNTA DEL DÍA</small><h3>${esc(texto)}</h3>${cuerpo}${lineaVeredicto()}</section>`;
 }
 async function votarPregunta(id) {
   if (!necesitoYo()) return;

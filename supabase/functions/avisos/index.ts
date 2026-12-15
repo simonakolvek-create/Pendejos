@@ -100,7 +100,16 @@ async function construir(modo: string, extra: any = {}): Promise<Msg[]> {
       const [yy, mo, dd] = hoy.split("-").map(Number);
       const diaDelAnio = Math.round((Date.UTC(yy, mo - 1, dd) - Date.UTC(yy, 0, 0)) / 864e5);
       const p = preguntas[(diaDelAnio + yy) % preguntas.length].texto;
-      m.push({ title: "🤔 Pregunta del día", body: `${p} Vota en la app 👀`, tag: `pregunta-${hoy}`, cat: "pregunta" });
+      const { data: vAyer } = await sb.from("votos_pregunta").select("votado").eq("fecha", ayer);
+      let previo = "";
+      if (vAyer?.length) {
+        const cuenta: Record<string, number> = {};
+        for (const v of vAyer) cuenta[v.votado] = (cuenta[v.votado] || 0) + 1;
+        const max = Math.max(...Object.values(cuenta));
+        const gan = Object.keys(cuenta).filter((k) => cuenta[k] === max).map(nombre);
+        previo = gan.length === 1 ? `Ayer ganó ${gan[0]} 👑 · ` : `Ayer empataron ${gan.slice(0, -1).join(", ")} y ${gan.at(-1)} 🤝 · `;
+      }
+      m.push({ title: "🤔 Pregunta del día", body: `${previo}Hoy: ${p} Vota en la app 👀`, tag: `pregunta-${hoy}`, cat: "pregunta" });
     }
     const { data: deAyer } = await sb.from("partidos").select("id").eq("fecha", ayer).eq("tipo", "padel");
     if (deAyer?.length) m.push({ title: "⭐ ¿Quién fue el mejor de ayer?", body: "Entra a la app y vota al mejor jugador del día", tag: `voto-${ayer}`, cat: "votos" });
