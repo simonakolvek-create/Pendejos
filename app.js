@@ -725,7 +725,7 @@ function vistaInicio() {
     ${C.grupoWhatsApp ? `<a class="btn wa ancho irGrupo" href="${esc(C.grupoWhatsApp)}" target="_blank" rel="noopener">💬 Ir al grupo de WhatsApp</a>` : ""}
     ${tarjetaProximoPadel()}
     ${tarjetaNavidad()}
-    <div class="fraseDia"><small>✨ FRASE DEL DÍA</small><p>${esc(fraseDelDia())}</p></div>
+    <div class="fraseDia"><span class="fComilla">“</span><small>✨ FRASE DEL DÍA</small><p>${esc(fraseDelDia())}</p></div>
     ${tarjetaPregunta()}
 
     ${tarjetaChismes()}`;

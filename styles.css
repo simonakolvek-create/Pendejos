@@ -643,3 +643,8 @@ body.enChat main { padding-bottom: calc(env(safe-area-inset-bottom) + 150px); }
 .cCard.revelado .cTexto, .cCard.revelado .cPie { animation: revelar .6s ease-out; }
 @keyframes revelar { from { filter: blur(7px); transform: scale(.97); } to { filter: blur(0); transform: scale(1); } }
 .btn.soltar { background: #141413; border-color: #141413; color: #fff; font-weight: 800; }
+/* Frase del día más visible */
+.fraseDia { position: relative; overflow: hidden; background: linear-gradient(135deg, #ffe27a 0%, #f7b733 100%); color: #141413; border: 0; padding: 18px 18px 18px 20px; box-shadow: 0 8px 22px rgba(247,183,51,.35); }
+.fraseDia small { color: #7a4b00; font-weight: 800; letter-spacing: .08em; }
+.fraseDia p { font-size: 1.25rem; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; margin-top: 6px; position: relative; }
+.fComilla { position: absolute; right: 10px; top: -18px; font-size: 7rem; font-weight: 900; color: rgba(255,255,255,.45); line-height: 1; font-family: Georgia, serif; }
