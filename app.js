@@ -687,6 +687,7 @@ function vistaInicio() {
     </div>
     ${pendienteVoto ? `<button class="bannerVoto" data-mvp="${pendienteVoto}"><i class="estrella">⭐</i> <b>Vota al mejor jugador ${pendienteVoto === hoy ? "de hoy" : "de " + fechaLarga(pendienteVoto).toLowerCase()}</b><span>Votar →</span></button>` : ""}
     ${hayResumen ? `<button class="bannerResumen" data-resumen="${anioResumen}">✨ <b>Ya está el Resumen ${anioResumen}</b><span>Toca para verlo →</span></button>` : ""}
+    ${tarjetaLiga()}
     <section class="portada ${portada ? "conImagen" : ""}" ${portada ? `style="background-image:url('${esc(portada)}')"` : ""}>
       <div class="portadaTexto">
         <h2>${esc(ini?.titulo || "¡Bienvenidos, Pendejos!")}</h2>
@@ -697,7 +698,6 @@ function vistaInicio() {
 
     ${C.grupoWhatsApp ? `<a class="btn wa ancho irGrupo" href="${esc(C.grupoWhatsApp)}" target="_blank" rel="noopener">💬 Ir al grupo de WhatsApp</a>` : ""}
     ${tarjetaProximoPadel()}
-    ${tarjetaLiga()}
     ${tarjetaNavidad()}
     <div class="fraseDia"><small>✨ FRASE DEL DÍA</small><p>${esc(fraseDelDia())}</p></div>
     ${tarjetaPregunta()}

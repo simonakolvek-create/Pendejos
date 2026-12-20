@@ -567,3 +567,24 @@ body.enChat main { padding-bottom: calc(env(safe-area-inset-bottom) + 150px); }
 .letrasBotones .btn.claro { background: rgba(255,255,255,.14); border-color: transparent; color: #fff; }
 .trivia.grande h3 .tTipo { display: block; font-size: .95rem; font-weight: 600; opacity: .7; margin-top: 6px; }
 .ligaTabla td.vacio { text-align: center !important; font-size: .9rem; }
+
+/* ---------- Juegos en verde neón ---------- */
+:root { --neon: #c6ff3d; }
+.ligaHome { border: 2px solid var(--neon); box-shadow: 0 0 0 4px rgba(198,255,61,.12), 0 10px 28px rgba(198,255,61,.18); position: relative; }
+.ligaHome > small { color: var(--neon); }
+.ligaJuego { font-size: 1.6rem; color: var(--neon); text-shadow: 0 0 18px rgba(198,255,61,.45); }
+.ligaHome .btn.primario { background: var(--neon); color: #141413; font-weight: 800; box-shadow: 0 0 16px rgba(198,255,61,.55); animation: neonPulso 2s ease-in-out infinite; }
+.ligaHome .btn.primario:disabled { animation: none; box-shadow: none; opacity: .5; }
+@keyframes neonPulso { 0%,100% { box-shadow: 0 0 10px rgba(198,255,61,.4); } 50% { box-shadow: 0 0 22px rgba(198,255,61,.8); } }
+.ligaRank { border-color: var(--neon); color: var(--neon); background: transparent; }
+.juego .tReloj i { background: var(--neon); }
+.juego .jCab b { color: var(--neon); }
+.juego .jInicio .btn.primario { background: var(--neon); color: #141413; font-weight: 800; }
+.fichas button { background: var(--neon); color: #141413; box-shadow: 0 0 12px rgba(198,255,61,.35); }
+.slots span { border-color: var(--neon); }
+.slots.bien span { color: var(--neon); border-color: var(--neon); }
+.tOps button.ok { background: #3a8f2f; border-color: var(--neon); }
+.velo .liga .ligaHoy { background: #141413; color: #fff; border: 2px solid var(--neon); }
+.velo .liga .ligaHoy small, .velo .liga .ligaHoy b { color: var(--neon); }
+.velo .liga .ligaHoy p { color: #cfcfca; }
+.velo .liga .ligaHoy .btn.primario { background: var(--neon); color: #141413; font-weight: 800; }
