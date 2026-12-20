@@ -1675,7 +1675,7 @@ document.addEventListener("change", (e) => {
 
 // ---------- Clics globales ----------
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-reac],[data-coment],[data-rsvp],[data-mvp],[data-resumen],[data-jugadores],[data-wa],[data-intercambio],[data-adviento],[data-agendarpadel],[data-album],[data-pregunta],[data-cambiarpregunta],[data-chismes],[data-jugar],[data-perfil],[data-reto],[data-retar],[data-ligatab],[data-editarmeta],[data-veredicto],[data-hilo],[data-rankingliga]");
+  const t = e.target.closest("[data-reac],[data-coment],[data-rsvp],[data-mvp],[data-resumen],[data-jugadores],[data-wa],[data-intercambio],[data-adviento],[data-agendarpadel],[data-album],[data-pregunta],[data-cambiarpregunta],[data-chismes],[data-jugar],[data-perfil],[data-reto],[data-retar],[data-ligatab],[data-editarmeta],[data-veredicto],[data-hilo],[data-rankingliga],[data-cid],[data-soltar]");
   if (!t) return;
   if (t.dataset.reac) { const [tipo, id, em] = t.dataset.reac.split("|"); toggleReaccion(tipo, id, em); }
   else if (t.dataset.coment) { const [tipo, id] = t.dataset.coment.split("|"); verComentarios(tipo, id); }
@@ -1696,6 +1696,16 @@ document.addEventListener("click", (e) => {
   else if (t.dataset.retar) { const [j, p] = t.dataset.retar.split("|"); elegirRetado(j, Number(p)); }
   else if (t.dataset.ligatab) { st.ligaTab = t.dataset.ligatab; pintar(); if (st.reabrir) st.reabrir(); }
   else if (t.dataset.rankingliga) verRankingLiga();
+  else if (t.dataset.soltar) soltarChisme();
+  else if (t.dataset.cid) {
+    if (t.classList.contains("secreto")) {
+      t.classList.remove("secreto"); t.classList.add("revelado"); marcarVisto(t.dataset.cid);
+      if (navigator.vibrate) navigator.vibrate(12);
+      const badge = document.querySelector(".chNuevos"), n = document.querySelectorAll(".cCard.secreto").length;
+      if (badge) { if (n) badge.textContent = `${n} nuevo${n === 1 ? "" : "s"}`; else badge.remove(); }
+    }
+    else { marcarVisto(t.dataset.cid); verHilo(t.dataset.cid); }
+  }
   else if (t.dataset.editarmeta) editarMeta();
   else if (t.dataset.veredicto) verVeredicto();
   else if (t.dataset.hilo) verHilo(t.dataset.hilo);
@@ -2368,15 +2378,48 @@ async function votarPregunta(id) {
 }
 
 // ---------- Buzón de chismes anónimos ----------
+// Chismes que ya viste (para mostrar borrosos los nuevos)
+function chismesVistos() { try { return new Set(JSON.parse(localStorage.getItem("pdj_chvistos_" + st.yo) || "[]")); } catch { return new Set(); } }
+function marcarVisto(id) {
+  const v = chismesVistos(); v.add(id);
+  try { localStorage.setItem("pdj_chvistos_" + st.yo, JSON.stringify([...v].slice(-300))); } catch {}
+}
+function resumenReac(id) {
+  const rs = st.reacciones.filter((x) => x.tipo === "chisme" && x.objeto_id === id);
+  const cuenta = {};
+  for (const r of rs) cuenta[r.emoji] = (cuenta[r.emoji] || 0) + 1;
+  const top = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([e, n]) => `${e} ${n}`);
+  const n = st.respuestas.filter((r) => r.chisme_id === id).length;
+  return [...top, `💬 ${n}`].join(" · ");
+}
+const COLORES_CHISME = ["c1", "c2", "c3", "c4"];
 function tarjetaChismes() {
-  const publicados = st.chismes.filter((c) => c.publicado);
-  const ultimos = publicados.slice(0, 3);
-  return `<section class="tarjeta chismes">
-    <div class="mesNav"><h2>🤫 Chismes</h2><button class="btn primario chico" data-chismes="1">Ver todos</button></div>
-    <p class="sub" style="margin-top:-6px">100% anónimos. Salen al instante y a todos les llega la notificación 👀</p>
-    ${ultimos.map((c) => `<div class="chisme"><button class="chismeTexto" data-hilo="${c.id}">“${esc(c.texto)}”</button>${reaccionesChisme(c.id)}</div>`).join("")}
-    <form id="fChisme" class="comForm"><input name="texto" maxlength="500" placeholder="Suelta tu chisme anónimo…" autocomplete="off"><button class="btn negro chico">Enviar</button></form>
+  const publicados = st.chismes.filter((c) => c.publicado).slice(0, 10);
+  const vistos = chismesVistos();
+  const nuevos = publicados.filter((c) => !vistos.has(c.id)).length;
+  return `<section class="chismesHome">
+    <div class="chCab">
+      <h2>🤫 Chismes ${nuevos ? `<span class="chNuevos">${nuevos} nuevo${nuevos === 1 ? "" : "s"}</span>` : ""}</h2>
+      <button class="enlace" data-chismes="1">Ver todos</button>
+    </div>
+    ${publicados.length ? `<div class="carrusel">${publicados.map((c, i) => `
+      <div class="cCard ${COLORES_CHISME[i % 4]} ${vistos.has(c.id) ? "" : "secreto"}" data-cid="${c.id}">
+        <p class="cTexto">“${esc(c.texto)}”</p>
+        <div class="cPie"><small>🕶️ ${haceCuanto(c.creado_en)}</small><small>${resumenReac(c.id)}</small></div>
+        <div class="cVelo"><b>🤫</b><span>Toca para revelar</span></div>
+      </div>`).join("")}</div>` : `<p class="vacio">Nadie ha soltado nada… todavía 👀</p>`}
+    <button class="btn soltar ancho" data-soltar="1">🤫 Soltar chisme</button>
   </section>`;
+}
+function soltarChisme() {
+  const v = hoja(`
+    <h3>🤫 Soltar chisme</h3>
+    <p class="sub">100% anónimo: nadie sabrá que fuiste tú, ni la admin. A todos les llega la notificación 👀</p>
+    <form id="fChisme" class="form"><textarea name="texto" rows="4" maxlength="500" placeholder="Dicen que…" required></textarea>
+      <div class="botones"><button type="button" class="btn" id="cerrar">Cancelar</button><button class="btn primario soltar">Publicar</button></div></form>`);
+  $("#cerrar", v).onclick = cerrarHoja;
+  $("textarea", v).focus();
+  enlazarChismes(v);
 }
 function enlazarChismes(raiz = document) {
   const f = $("#fChisme", raiz);
@@ -2387,7 +2430,7 @@ function enlazarChismes(raiz = document) {
     if (!texto) return;
     const { error: e } = await sb.from("chismes").insert({ texto });
     if (e) return error(e);
-    f.reset(); toast("🤫 ¡Chisme publicado! Nadie sabrá que fuiste tú.");
+    f.reset(); cerrarHoja(); toast("🤫 ¡Chisme publicado! Nadie sabrá que fuiste tú.");
     cargarTodo();
   };
 }

@@ -620,3 +620,26 @@ body.enChat main { padding-bottom: calc(env(safe-area-inset-bottom) + 150px); }
 .bolaP:nth-child(3n) circle { fill: #e8ff6a; }
 .estrellaP { transform-origin: 50px 16px; animation: estrellaGira 4s linear infinite; filter: drop-shadow(0 0 4px rgba(255,212,59,.9)); }
 @keyframes estrellaGira { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(1.15); } 100% { transform: rotate(360deg) scale(1); } }
+
+/* ---------- Chismes: carrusel con sobre secreto ---------- */
+.chismesHome { margin: 4px 0 14px; }
+.chCab { display: flex; justify-content: space-between; align-items: center; margin: 0 4px 8px; }
+.chCab h2 { font-size: 1.15rem; margin: 0; display: flex; align-items: center; gap: 8px; }
+.chNuevos { background: #d6336c; color: #fff; font-size: .72rem; font-weight: 800; border-radius: 99px; padding: 3px 9px; animation: latido 1.6s ease-in-out infinite; }
+.carrusel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 4px 10px; margin: 0 -4px; scrollbar-width: none; }
+.carrusel::-webkit-scrollbar { display: none; }
+.cCard { position: relative; flex: 0 0 78%; scroll-snap-align: start; min-height: 150px; border-radius: 20px; padding: 16px 16px 12px; color: #fff; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; cursor: pointer; }
+.cCard.c1 { background: linear-gradient(135deg, #d6336c, #f06595); }
+.cCard.c2 { background: linear-gradient(135deg, #6b4eff, #9775fa); }
+.cCard.c3 { background: linear-gradient(135deg, #141413, #3a3a37); }
+.cCard.c4 { background: linear-gradient(135deg, #d97757, #f2a07b); }
+.cTexto { font-size: 1.12rem; font-weight: 700; line-height: 1.35; margin: 0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.cPie { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: .78rem; opacity: .92; }
+.cVelo { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: rgba(20,20,19,.25); }
+.cVelo b { font-size: 2.4rem; animation: latido 1.6s ease-in-out infinite; }
+.cVelo span { font-weight: 800; font-size: .95rem; background: rgba(0,0,0,.35); padding: 5px 12px; border-radius: 99px; }
+.cCard.secreto .cTexto, .cCard.secreto .cPie { filter: blur(7px); }
+.cCard.secreto .cVelo { display: flex; }
+.cCard.revelado .cTexto, .cCard.revelado .cPie { animation: revelar .6s ease-out; }
+@keyframes revelar { from { filter: blur(7px); transform: scale(.97); } to { filter: blur(0); transform: scale(1); } }
+.btn.soltar { background: #141413; border-color: #141413; color: #fff; font-weight: 800; }
