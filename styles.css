@@ -708,3 +708,16 @@ body.enChat main { padding-bottom: calc(env(safe-area-inset-bottom) + 150px); }
 .navidad .nieve i { animation-name: nevar; }
 @keyframes nevar { from { transform: translateY(0) rotate(0); } to { transform: translateY(240px) rotate(200deg); } }
 .navidad.conArbol .navBotones .btn { background: #c92a2a; border-color: #c92a2a; color: #fff; font-weight: 800; }
+/* Navidad: más movimiento */
+.navidad.conArbol .navTitulo b { display: inline-block; color: #ffd43b; text-shadow: 0 0 12px rgba(255,212,59,.6); animation: numPulso 1.6s ease-in-out infinite; }
+@keyframes numPulso { 0%,100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.25) rotate(-6deg); } }
+.trineo { position: absolute; top: 26px; left: 100%; font-size: 1.1rem; white-space: nowrap; transform: scaleX(1); pointer-events: none; z-index: 1; animation: volar 11s linear infinite; }
+@keyframes volar { 0% { left: 105%; top: 34px; } 45% { top: 18px; } 70% { left: -60%; top: 30px; } 100% { left: -60%; top: 30px; } }
+.estrellaFugaz { position: absolute; top: 20px; left: 70%; width: 70px; height: 2px; background: linear-gradient(90deg, #fff, transparent); border-radius: 2px; transform: rotate(-20deg); opacity: 0; pointer-events: none; animation: fugaz 7s ease-in infinite; animation-delay: 2s; }
+@keyframes fugaz { 0%, 86% { opacity: 0; transform: translate(0,0) rotate(160deg); } 88% { opacity: 1; } 100% { opacity: 0; transform: translate(-150px, 55px) rotate(160deg); } }
+.regalos { position: absolute; right: 14px; bottom: 4px; display: flex; gap: 52px; z-index: 3; pointer-events: none; }
+.regalos i { font-style: normal; font-size: 1.05rem; display: inline-block; animation: brinco 1.2s ease-in-out infinite; }
+.regalos i:nth-child(2) { animation-delay: .4s; position: absolute; right: 70px; }
+.regalos i:nth-child(3) { animation-delay: .8s; }
+@keyframes brinco { 0%,100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-7px) rotate(-8deg); } 60% { transform: translateY(0) rotate(4deg); } }
+.navidad.conArbol .arbolPadel { bottom: 14px; }

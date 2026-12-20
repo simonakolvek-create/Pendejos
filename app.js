@@ -2047,6 +2047,9 @@ function tarjetaNavidad() {
     <div class="guirnalda" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="animation-delay:${(i % 4) * 0.35}s"></i>`).join("")}</div>
     ${nieveHTML()}
     <div class="navSuelo" aria-hidden="true"></div>
+    <div class="estrellaFugaz" aria-hidden="true"></div>
+    <div class="trineo" aria-hidden="true">🦌🦌🛷🎅</div>
+    <div class="regalos" aria-hidden="true"><i>🎁</i><i>🎁</i><i>🧸</i></div>
     ${arbolPadel()}
     <div class="navTitulo">${titulo}</div>
     ${nav.intercambio_activo ? `<div class="navBotones"><button class="btn" data-intercambio="1">🎁 Intercambio</button></div>` : ""}
