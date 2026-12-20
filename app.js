@@ -2567,18 +2567,19 @@ function tarjetaLiga() {
   const quedan = 3 - misIntentos();
   const retos = retosParaMi();
   const r = racha(st.yo);
-  return `<section class="ligaHome">
-    <small>🎮 RETO DE HOY</small>
-    <div class="ligaFila">
-      <b class="ligaJuego">${j.n}</b>
-      <button class="btn primario" data-jugar="1" ${quedan ? "" : "disabled"}>${quedan ? `▶ Jugar` : "Mañana"}</button>
+  const [icoJ, ...resto] = j.n.split(" ");
+  const CORTA = { trivia: "5 preguntas de cultura general", banderas: "Adivina el país de cada bandera", emojis: "Descubre la peli o el refrán en emojis", vf: "60 segundos: ¿verdadero o falso?", masmenos: "¿Cuál es más grande, alto o antiguo?", deportes: "Preguntas de pádel, fútbol y más", letras: "Ordena las letras y forma la palabra" };
+  return `<section class="ligaHome grande">
+    <div class="lhCab"><small>🎮 JUEGO DE HOY</small><button class="ligaRank" data-rankingliga="1">📊 Ranking</button></div>
+    <div class="lhCentro">
+      <div class="lhIco">${icoJ}</div>
+      <b class="ligaJuego">${esc(resto.join(" "))}</b>
+      <p class="lhDesc">${CORTA[juegoDeHoy()] || ""}</p>
     </div>
-    <div class="ligaPills">
-      <span>${rk.length ? `👑 ${esc(nombre(rk[0][0]))} · ${fmt(rk[0][1])}` : "🏆 ¡Pon la marca!"}</span>
-      ${yo > 0 ? `<span>Tú: ${yo + 1}º</span>` : ""}
-      ${r ? `<span class="neon">🔥 ${r}</span>` : ""}
-      <span>🎯 ${quedan}/3</span>
-      <button class="ligaRank" data-rankingliga="1">📊</button>
+    <button class="btn primario lhJugar" data-jugar="1" ${quedan ? "" : "disabled"}>${quedan ? `▶ JUGAR <span>${quedan === 3 ? "tienes 3 intentos" : `te quedan ${quedan} intento${quedan === 1 ? "" : "s"}`}</span>` : "✅ Ya jugaste hoy · vuelve mañana"}</button>
+    <div class="lhDatos">
+      <span>${rk.length ? `👑 Va ganando <b>${esc(nombre(rk[0][0]))}</b> con ${fmt(rk[0][1])}${yo > 0 ? ` · tú vas ${yo + 1}º` : yo === 0 ? " (¡tú!)" : ""}` : "🏆 Nadie ha jugado hoy: ¡pon la marca!"}</span>
+      ${r ? `<span class="neon">🔥 Llevas ${r} día${r === 1 ? "" : "s"} seguido${r === 1 ? "" : "s"} jugando</span>` : ""}
     </div>
     ${retos.map((x) => `<button class="retoAviso" data-reto="${x.id}">⚔️ <b>${esc(nombre(x.de))}</b> te retó: ${fmt(x.puntos_de)} <span>Aceptar →</span></button>`).join("")}
   </section>`;

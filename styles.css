@@ -652,3 +652,17 @@ body.enChat main { padding-bottom: calc(env(safe-area-inset-bottom) + 150px); }
 .fraseDia p { margin-left: auto; margin-right: auto; max-width: 30ch; }
 .fComilla { right: auto; left: 50%; transform: translateX(-50%); top: -26px; font-size: 8rem; color: rgba(255,255,255,.4); }
 .fComilla { left: 12px; transform: none; top: -22px; font-size: 6.5rem; color: rgba(255,255,255,.35); }
+/* Tarjeta del juego más grande e invitante */
+.ligaHome.grande { padding: 18px 18px 16px; }
+.lhCab { display: flex; justify-content: space-between; align-items: center; }
+.lhCab small { color: var(--neon); font-weight: 800; letter-spacing: .08em; font-size: .75rem; }
+.lhCab .ligaRank { padding: 5px 12px; font-size: .78rem; }
+.lhCentro { text-align: center; margin: 10px 0 14px; }
+.lhIco { font-size: 3.6rem; line-height: 1; animation: lhFlota 2.4s ease-in-out infinite; }
+@keyframes lhFlota { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-6px) rotate(4deg); } }
+.ligaHome.grande .ligaJuego { display: block; font-size: 1.9rem; line-height: 1.1; margin-top: 8px; }
+.lhDesc { color: #cfcfca; font-size: .92rem; margin: 6px 0 0; }
+.lhJugar { width: 100%; padding: 16px 12px !important; font-size: 1.25rem !important; letter-spacing: .04em; border-radius: 16px !important; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.lhJugar span { font-size: .78rem; font-weight: 700; letter-spacing: 0; opacity: .75; }
+.lhDatos { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; text-align: center; font-size: .85rem; color: #e8e6dc; }
+.lhDatos .neon { color: var(--neon); font-weight: 700; }
