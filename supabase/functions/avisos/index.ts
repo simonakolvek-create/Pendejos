@@ -110,24 +110,25 @@ async function construir(modo: string, extra: any = {}): Promise<Msg[]> {
       if (a.cumple_mes === hm && a.cumple_dia === hd) m.push({ title: `🎂 ¡Hoy cumple ${a.nombre}!`, body: "No se olviden de felicitarlo 🎉", tag: `cumple-${a.id}`, cat: "cumples" });
       if (a.cumple_mes === mm && a.cumple_dia === md) m.push({ title: `🎂 Mañana cumple ${a.nombre}`, body: "Vayan pensando en el regalo 😉", tag: `cumple-m-${a.id}`, cat: "cumples" });
     }
-    // pregunta del día (misma que ve la app)
+    // Una sola notificación de la mañana: pregunta del día + quién ganó ayer + juego de hoy
     const { data: preguntas } = await sb.from("preguntas_dia").select("texto").order("id");
+    let previo = "";
+    const { data: vAyer } = await sb.from("votos_pregunta").select("votado").eq("fecha", ayer);
+    if (vAyer?.length) {
+      const cuenta: Record<string, number> = {};
+      for (const v of vAyer) cuenta[v.votado] = (cuenta[v.votado] || 0) + 1;
+      const max = Math.max(...Object.values(cuenta));
+      const gan = Object.keys(cuenta).filter((k) => cuenta[k] === max).map(nombre);
+      previo = gan.length === 1 ? `Ayer ganó ${gan[0]} 👑 · ` : `Ayer empataron ${gan.slice(0, -1).join(", ")} y ${gan[gan.length - 1]} 🤝 · `;
+    }
     if (preguntas?.length) {
       const [yy, mo, dd] = hoy.split("-").map(Number);
       const diaDelAnio = Math.round((Date.UTC(yy, mo - 1, dd) - Date.UTC(yy, 0, 0)) / 864e5);
       const p = preguntas[(diaDelAnio + yy) % preguntas.length].texto;
-      const { data: vAyer } = await sb.from("votos_pregunta").select("votado").eq("fecha", ayer);
-      let previo = "";
-      if (vAyer?.length) {
-        const cuenta: Record<string, number> = {};
-        for (const v of vAyer) cuenta[v.votado] = (cuenta[v.votado] || 0) + 1;
-        const max = Math.max(...Object.values(cuenta));
-        const gan = Object.keys(cuenta).filter((k) => cuenta[k] === max).map(nombre);
-        previo = gan.length === 1 ? `Ayer ganó ${gan[0]} 👑 · ` : `Ayer empataron ${gan.slice(0, -1).join(", ")} y ${gan[gan.length - 1]} 🤝 · `;
-      }
-      m.push({ title: "🤔 Pregunta del día", body: `${previo}Hoy: ${p} Vota en la app 👀`, tag: `pregunta-${hoy}`, cat: "pregunta" });
+      m.push({ title: `🤔 ${p}`, body: `${previo}Hoy toca ${icoJ} ${nomJ} 🎮`, tag: `manana-${hoy}`, cat: "pregunta", url: "./" });
+    } else {
+      m.push({ title: `🎮 Hoy toca ${icoJ} ${nomJ}`, body: "Reto del día de la Liga Pendeja 🏆", tag: `manana-${hoy}`, cat: "liga", url: "./" });
     }
-    m.push({ title: `🎮 Hoy toca ${icoJ} ${nomJ}`, body: "Reto del día de la Liga Pendeja: 3 intentos para poner la marca 🏆", tag: `liga-${hoy}`, cat: "liga", url: "./" });
     const { data: deAyer } = await sb.from("partidos").select("id").eq("fecha", ayer).eq("tipo", "padel");
     if (deAyer?.length) m.push({ title: "⭐ ¿Quién fue el mejor de ayer?", body: "Entra a la app y vota al mejor jugador del día", tag: `voto-${ayer}`, cat: "votos" });
 
