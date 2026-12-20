@@ -658,6 +658,31 @@ function vistaRanking() {
 }
 
 // ---------- Inicio ----------
+// ---------- Clima de Madrid (Open-Meteo, sin clave) ----------
+const ICONO_CLIMA = (c) => (c === 0 ? "☀️" : c <= 2 ? "🌤️" : c === 3 ? "☁️" : c <= 48 ? "🌫️" : c <= 57 ? "🌦️" : c <= 67 ? "🌧️" : c <= 77 ? "❄️" : c <= 82 ? "🌧️" : c <= 86 ? "🌨️" : "⛈️");
+function climaTexto() {
+  const c = st.clima;
+  if (!c) { cargarClima(); return ""; }
+  return `${ICONO_CLIMA(c.code)} ${Math.round(c.temp)}° Madrid`;
+}
+let climaPidiendo = false;
+async function cargarClima() {
+  if (climaPidiendo) return;
+  try {
+    const g = JSON.parse(sessionStorage.getItem("pdj_clima") || "null");
+    if (g && Date.now() - g.t < 30 * 60e3) { st.clima = g; const el = document.getElementById("clima"); if (el) el.textContent = climaTexto(); return; }
+  } catch {}
+  climaPidiendo = true;
+  try {
+    const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=40.4168&longitude=-3.7038&current=temperature_2m,weather_code&timezone=Europe%2FMadrid");
+    const d = await r.json();
+    st.clima = { temp: d.current.temperature_2m, code: d.current.weather_code, t: Date.now() };
+    try { sessionStorage.setItem("pdj_clima", JSON.stringify(st.clima)); } catch {}
+    const el = document.getElementById("clima");
+    if (el) el.textContent = climaTexto();
+  } catch {} finally { climaPidiendo = false; }
+}
+
 function vistaInicio() {
   const hoy = hoyISO();
   const ini = st.inicio;
@@ -672,7 +697,9 @@ function vistaInicio() {
   // día jugado en los últimos 3 días en el que aún no votaste
   const hace3 = iso(new Date(Date.now() - 3 * 864e5));
   const pendienteVoto = st.extras && st.yo ? diasDePadel().filter((f) => f >= hace3).find((f) => !mejorDelDia(f).mio) : null;
+  const fechaHoy = (() => { const f = fechaLarga(hoy); return f[0].toUpperCase() + f.slice(1); })();
   return `
+    <div class="lineaHoy"><span>📅 ${fechaHoy}</span><span id="clima">${climaTexto()}</span></div>
     <div class="widgets">
       <button class="widget" data-tab-ir="calendario" ${prox ? `data-fecha="${prox.fecha}"` : ""}>
         <small>Próximo plan</small>
@@ -686,7 +713,6 @@ function vistaInicio() {
       </button>
     </div>
     ${pendienteVoto ? `<button class="bannerVoto" data-mvp="${pendienteVoto}"><i class="estrella">⭐</i> <b>Vota al mejor jugador ${pendienteVoto === hoy ? "de hoy" : "de " + fechaLarga(pendienteVoto).toLowerCase()}</b><span>Votar →</span></button>` : ""}
-    ${hayResumen ? `<button class="bannerResumen" data-resumen="${anioResumen}">✨ <b>Ya está el Resumen ${anioResumen}</b><span>Toca para verlo →</span></button>` : ""}
     ${tarjetaLiga()}
     <section class="portada ${portada ? "conImagen" : ""}" ${portada ? `style="background-image:url('${esc(portada)}')"` : ""}>
       <div class="portadaTexto">
@@ -1368,7 +1394,6 @@ function seccionesExtraRanking(anio) {
   const mesNombre = (k) => `${MESES[Number(k.slice(5, 7)) - 1]} ${k.slice(0, 4)}`;
 
   return `
-    ${st.partidos.some((p) => p.ganador && p.fecha.startsWith(anioRes)) ? `<button class="bannerResumen" data-resumen="${anioRes}">✨ <b>Resumen ${anioRes}</b><span>Tu año de pádel →</span></button>` : ""}
 
 
 

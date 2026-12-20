@@ -601,3 +601,5 @@ body.enChat main { padding-bottom: calc(env(safe-area-inset-bottom) + 150px); }
 .racha { font-size: .75rem; font-weight: 800; color: #e8590c; }
 .rachaYo { color: var(--neon); font-weight: 700; }
 .ligaHome .btn.primario, .velo .liga .ligaHoy .btn.primario { border-color: var(--neon); }
+.lineaHoy { display: flex; justify-content: space-between; align-items: center; margin: 0 4px 10px; font-size: .88rem; font-weight: 600; color: #4a4843; }
+.lineaHoy #clima { font-weight: 700; color: var(--texto); }
