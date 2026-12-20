@@ -683,10 +683,29 @@ async function cargarClima() {
   } catch {} finally { climaPidiendo = false; }
 }
 
+// Foto del día: una foto distinta de Momentos cada día
+function fotoDelDia() {
+  const fotos = st.recuerdos.filter((r) => st.urls[r.ruta]);
+  if (!fotos.length) return null;
+  const [y, m, d] = hoyISO().split("-").map(Number);
+  return fotos[(Math.floor(Date.UTC(y, m - 1, d) / 864e5) * 7919) % fotos.length];
+}
+function haceTiempo(f) {
+  if (!f) return "Un momento del grupo";
+  const dias = Math.round((parseISO(hoyISO()) - parseISO(f)) / 864e5);
+  if (dias <= 0) return "Hoy";
+  if (dias === 1) return "Ayer";
+  if (dias < 7) return `Hace ${dias} días`;
+  if (dias < 60) { const n = Math.round(dias / 7); return `Hace ${n} semana${n === 1 ? "" : "s"}`; }
+  if (dias < 365) { const n = Math.round(dias / 30); return `Hace ${n} meses`; }
+  const n = Math.round(dias / 365); return `Hace ${n} año${n === 1 ? "" : "s"}`;
+}
+
 function vistaInicio() {
   const hoy = hoyISO();
   const ini = st.inicio;
   const portada = ini?.portada_ruta && st.urls[ini.portada_ruta];
+  const fotoDia = fotoDelDia();
   const prox = st.partidos.find((p) => !yaPaso(p));
   const cumple = st.amigos.filter((a) => a.cumple_mes).map((a) => ({ a, d: diasHastaCumple(a) })).sort((x, y) => x.d - y.d)[0];
   const cuando = (d) => (d === 0 ? "¡Hoy!" : d === 1 ? "Mañana" : `En ${d} días`);
@@ -714,13 +733,16 @@ function vistaInicio() {
     </div>
     ${pendienteVoto ? `<button class="bannerVoto" data-mvp="${pendienteVoto}"><i class="estrella">⭐</i> <b>Vota al mejor jugador ${pendienteVoto === hoy ? "de hoy" : "de " + fechaLarga(pendienteVoto).toLowerCase()}</b><span>Votar →</span></button>` : ""}
     ${tarjetaLiga()}
-    <section class="portada ${portada ? "conImagen" : ""}" ${portada ? `style="background-image:url('${esc(portada)}')"` : ""}>
+    ${fotoDia ? `<button class="fotoDia" data-fotodia="${fotoDia.id}" style="background-image:url('${esc(st.urls[fotoDia.ruta])}')">
+      <div class="fdTexto"><small>📸 FOTO DEL DÍA</small><b>${haceTiempo(fotoDia.fecha || fotoDia.creado_en?.slice(0, 10))}</b>${fotoDia.descripcion ? `<span>${esc(fotoDia.descripcion)}</span>` : ""}</div>
+      <i class="fdVer">Ver →</i>
+    </button>` : `    <section class="portada ${portada ? "conImagen" : ""}" ${portada ? `style="background-image:url('${esc(portada)}')"` : ""}>
       <div class="portadaTexto">
         <h2>${esc(ini?.titulo || "¡Bienvenidos, Pendejos!")}</h2>
         ${ini?.mensaje ? `<p>${esc(ini.mensaje).replace(/\n/g, "<br>")}</p>` : ""}
       </div>
       ${st.esAdmin ? `<button class="btn chico" id="editarPortada">✏️ Editar</button>` : ""}
-    </section>
+    </section>`}
 
     ${C.grupoWhatsApp ? `<a class="btn wa ancho irGrupo" href="${esc(C.grupoWhatsApp)}" target="_blank" rel="noopener">💬 Ir al grupo de WhatsApp</a>` : ""}
     ${tarjetaNavidad()}
@@ -1674,7 +1696,7 @@ document.addEventListener("change", (e) => {
 
 // ---------- Clics globales ----------
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-reac],[data-coment],[data-rsvp],[data-mvp],[data-resumen],[data-jugadores],[data-wa],[data-intercambio],[data-adviento],[data-agendarpadel],[data-album],[data-pregunta],[data-cambiarpregunta],[data-chismes],[data-jugar],[data-perfil],[data-reto],[data-retar],[data-ligatab],[data-editarmeta],[data-veredicto],[data-hilo],[data-rankingliga],[data-cid],[data-soltar]");
+  const t = e.target.closest("[data-reac],[data-coment],[data-rsvp],[data-mvp],[data-resumen],[data-jugadores],[data-wa],[data-intercambio],[data-adviento],[data-agendarpadel],[data-album],[data-pregunta],[data-cambiarpregunta],[data-chismes],[data-jugar],[data-perfil],[data-reto],[data-retar],[data-ligatab],[data-editarmeta],[data-veredicto],[data-hilo],[data-rankingliga],[data-cid],[data-soltar],[data-fotodia]");
   if (!t) return;
   if (t.dataset.reac) { const [tipo, id, em] = t.dataset.reac.split("|"); toggleReaccion(tipo, id, em); }
   else if (t.dataset.coment) { const [tipo, id] = t.dataset.coment.split("|"); verComentarios(tipo, id); }
@@ -1696,6 +1718,7 @@ document.addEventListener("click", (e) => {
   else if (t.dataset.ligatab) { st.ligaTab = t.dataset.ligatab; pintar(); if (st.reabrir) st.reabrir(); }
   else if (t.dataset.rankingliga) verRankingLiga();
   else if (t.dataset.soltar) soltarChisme();
+  else if (t.dataset.fotodia) verFoto(st.recuerdos.find((r) => r.id === t.dataset.fotodia));
   else if (t.dataset.cid) {
     if (t.classList.contains("secreto")) {
       t.classList.remove("secreto"); t.classList.add("revelado"); marcarVisto(t.dataset.cid);
