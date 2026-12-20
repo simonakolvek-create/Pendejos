@@ -2483,7 +2483,7 @@ function tarjetaLiga() {
       </div>
       <button class="btn primario" data-jugar="1" ${quedan ? "" : "disabled"}>${quedan ? `▶ Jugar` : "Mañana más"}</button>
     </div>
-    <div class="ligaPie"><small class="ligaIntentos">${quedan ? `Te quedan ${quedan} de 3 intentos` : "Ya usaste tus 3 intentos de hoy"} · ⭐ Meta: ${estrellasSemana()}/${metaLiga()}</small><button class="ligaRank" data-rankingliga="1">📊 Ranking</button></div>
+    <div class="ligaPie"><small class="ligaIntentos">${quedan ? `Te quedan ${quedan} de 3 intentos` : "Ya usaste tus 3 intentos de hoy"} · ⭐ Meta: ${estrellasSemana()}/${metaLiga()}${racha(st.yo) >= 1 ? `<br><b class="rachaYo">🔥 ${racha(st.yo)} día${racha(st.yo) === 1 ? "" : "s"} seguido${racha(st.yo) === 1 ? "" : "s"}${misIntentos() ? "" : " · ¡juega hoy o la pierdes!"}</b>` : ""}</small><button class="ligaRank" data-rankingliga="1">📊 Ranking</button></div>
     ${retos.map((r) => `<button class="retoAviso" data-reto="${r.id}">⚔️ <b>${esc(nombre(r.de))}</b> te retó en ${JUEGOS[r.juego].n}: ${fmt(r.puntos_de)} · quedan ${horasRestan(r)} h <span>Aceptar →</span></button>`).join("")}
   </section>`;
 }
@@ -2500,12 +2500,12 @@ function seccionLiga() {
   let tabla = "";
   if (tab === "hoy") {
     const rk = rankingDia(hoy);
-    tabla = rk.length ? rk.map(([id, pts, e], i) => `<tr${id === st.yo ? ` class="yo"` : ""}><td>${medalla(i)}</td><td>${esc(nombre(id))}</td><td><b>${fmt(pts)}</b> <small>${j.u}</small></td><td>${"⭐".repeat(e)}</td></tr>`).join("")
+    tabla = rk.length ? rk.map(([id, pts, e], i) => `<tr${id === st.yo ? ` class="yo"` : ""}><td>${medalla(i)}</td><td>${esc(nombre(id))}${fuego(id)}</td><td><b>${fmt(pts)}</b> <small>${j.u}</small></td><td>${"⭐".repeat(e)}</td></tr>`).join("")
       : `<tr><td colspan="4" class="vacio">Nadie ha jugado hoy todavía 👀</td></tr>`;
   } else {
     const desde = tab === "semana" ? lunesISO() : hoy.slice(0, 8) + "01";
     const rk = rankingPeriodo(desde);
-    tabla = rk.length ? rk.map(([id, v], i) => `<tr${id === st.yo ? ` class="yo"` : ""}><td>${medalla(i)}</td><td>${esc(nombre(id))}</td><td><b>${v.pts}</b> <small>pts</small></td><td>${v.oros ? `👑×${v.oros}` : ""}</td></tr>`).join("")
+    tabla = rk.length ? rk.map(([id, v], i) => `<tr${id === st.yo ? ` class="yo"` : ""}><td>${medalla(i)}</td><td>${esc(nombre(id))}${fuego(id)}</td><td><b>${v.pts}</b> <small>pts</small></td><td>${v.oros ? `👑×${v.oros}` : ""}</td></tr>`).join("")
       : `<tr><td colspan="4" class="vacio">Todavía no hay partidas ${tab === "semana" ? "esta semana" : "este mes"}</td></tr>`;
   }
   const est = estrellasSemana(), meta = metaLiga();
@@ -2593,7 +2593,7 @@ function abrirJuego(clave = juegoDeHoy(), reto = null) {
   $("#jSalir", div).onclick = cerrar;
   const marcador = (t) => ($("#jPts", div).textContent = t);
 
-  const terminar = async (pts) => {
+  const terminar = async (pts, repaso = []) => {
     limpiar = () => {};
     const ini = $("#jInicio", div);
     const est = j.est(pts);
@@ -2614,14 +2614,16 @@ function abrirJuego(clave = juegoDeHoy(), reto = null) {
     if (e) { ini.innerHTML = `<h2>😬</h2><p>${esc(e.message)}</p><button class="btn primario" id="jCerrar">Cerrar</button>`; $("#jCerrar", div).onclick = cerrar; return; }
     const antes = rankingDia(hoyISO());
     const miAntes = antes.find(([id]) => id === st.yo)?.[1] ?? -1;
-    st.liga.push(data?.[0]?.amigo_id === st.yo ? data[0] : { amigo_id: st.yo, fecha: hoyISO(), juego: clave, puntos: pts, estrellas: est });
+    const fila = data?.find?.((x) => x.amigo_id === st.yo && x.fecha === hoyISO() && x.puntos === pts);
+    st.liga.push(fila || { amigo_id: st.yo, fecha: hoyISO(), juego: clave, puntos: pts, estrellas: est });
     const rk = rankingDia(hoyISO());
     const lugar = rk.findIndex(([id]) => id === st.yo) + 1;
     const quedan = 3 - misIntentos();
     const titulo = lugar === 1 && pts > miAntes ? "👑 ¡Vas en 1er lugar!" : pts > miAntes && miAntes >= 0 ? "🔥 ¡Mejoraste!" : lugar === 1 ? "👑 Sigues en 1er lugar" : `Vas en ${lugar}º lugar`;
     ini.innerHTML = `<h2>${titulo}</h2>
       <p><b class="jGrande">${fmt(pts)}</b><br>${j.u} · ${"⭐".repeat(est)}<span class="apagada">${"⭐".repeat(3 - est)}</span></p>
-      <p class="sub2">+${est} ⭐ para la meta del grupo (${estrellasSemana()}/${metaLiga()})</p>
+      <p class="sub2">+${est} ⭐ para la meta del grupo (${estrellasSemana()}/${metaLiga()})${racha(st.yo) >= 2 ? ` · 🔥 ${racha(st.yo)} días seguidos` : racha(st.yo) === 1 ? " · 🔥 Racha: 1 día, ¡vuelve mañana!" : ""}</p>
+      ${repaso.length ? `<details class="repaso"><summary>📚 Repaso: ${repaso.length} que fallaste</summary>${repaso.map((x) => `<div><span>${esc(x.q)}</span><b>${esc(x.r)}</b></div>`).join("")}</details>` : pts ? `<p class="sub2">🎯 ¡Sin fallos!</p>` : ""}
       <div class="jBotones">
         ${quedan ? `<button class="btn primario" id="jOtra">↻ Otra vez (quedan ${quedan})</button>` : `<p>Ya usaste tus 3 intentos. ¡Mañana más! 💪</p>`}
         <button class="btn claro" id="jRetar">⚔️ Retar a alguien con ${fmt(pts)}</button>
@@ -2639,6 +2641,26 @@ function abrirJuego(clave = juegoDeHoy(), reto = null) {
     limpiar = MOTORES[clave](zona, marcador, terminar);
   };
   $("#jEmpezar", div).onclick = empezar;
+}
+
+// ---------- Racha de días seguidos jugando ----------
+function racha(id) {
+  const dias = new Set(st.liga.filter((x) => x.amigo_id === id).map((x) => x.fecha));
+  const d = new Date();
+  if (!dias.has(iso(d))) d.setDate(d.getDate() - 1); // si hoy aún no juega, cuenta hasta ayer
+  let n = 0;
+  while (dias.has(iso(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+const fuego = (id) => { const n = racha(id); return n >= 2 ? ` <span class="racha">🔥${n}</span>` : ""; };
+
+// "+150" que sale volando
+function flotar(zona, texto, combo = false) {
+  const el = document.createElement("div");
+  el.className = "flota" + (combo ? " combo" : "");
+  el.textContent = texto;
+  (zona.querySelector(".trivia") || zona).appendChild(el);
+  setTimeout(() => el.remove(), 1100);
 }
 
 // ---------- Motores de los juegos diarios ----------
@@ -2659,9 +2681,10 @@ function juegoQuiz(cat, { n = 5, seg = 10, grande = false } = {}) {
         preguntas[0] = { pregunta: `¿En qué mes cumple años ${a.nombre}? 🎂`, opciones: lista.map((m) => MESES[m][0].toUpperCase() + MESES[m].slice(1)), correcta: 0 };
       }
     }
-    let i = 0, total = 0, timer, vivo = true, t0;
+    let i = 0, total = 0, timer, vivo = true, t0, seguidas = 0;
+    const repaso = [];
     const mostrar = () => {
-      if (i >= preguntas.length) { vivo = false; return fin(total); }
+      if (i >= preguntas.length) { vivo = false; return fin(total, repaso); }
       const q = preguntas[i];
       const ops = barajar(q.opciones.map((t, k) => ({ t, ok: k === q.correcta })));
       marcador(`${fmt(total)} pts`);
@@ -2680,8 +2703,12 @@ function juegoQuiz(cat, { n = 5, seg = 10, grande = false } = {}) {
         clearTimeout(timer);
         const resta = Math.max(0, seg - (performance.now() - t0) / 1000);
         const bien = k >= 0 && ops[k].ok;
-        const p = bien ? 100 + Math.round((resta / seg) * 100) : 0;
+        seguidas = bien ? seguidas + 1 : 0;
+        const extra = bien && seguidas >= 3 ? 50 : 0;
+        const p = bien ? 100 + Math.round((resta / seg) * 100) + extra : 0;
         total += p;
+        if (bien) flotar(zona, extra ? `+${p} 🔥 COMBO` : `+${p}`, !!extra);
+        else repaso.push({ q: q.pregunta, r: q.opciones[q.correcta] });
         zona.querySelectorAll("[data-k]").forEach((b) => {
           b.disabled = true;
           const o = ops[Number(b.dataset.k)];
@@ -2692,7 +2719,7 @@ function juegoQuiz(cat, { n = 5, seg = 10, grande = false } = {}) {
         if (bien && navigator.vibrate) navigator.vibrate(15);
         const aviso = document.createElement("p");
         aviso.className = "tAviso";
-        aviso.textContent = bien ? `✅ +${p}` : k === -1 ? "⏰ ¡Se acabó el tiempo!" : "❌ Nop";
+        aviso.textContent = bien ? (extra ? `✅ ¡${seguidas} seguidas! +${p}` : `✅ +${p}`) : k === -1 ? "⏰ ¡Se acabó el tiempo!" : "❌ Nop";
         $(".trivia", zona).appendChild(aviso);
         i++;
         timer = setTimeout(() => vivo && mostrar(), 1200);
@@ -2707,7 +2734,8 @@ function juegoQuiz(cat, { n = 5, seg = 10, grande = false } = {}) {
 function juegoVF(zona, marcador, fin) {
   const SEG = 60;
   const preguntas = delBanco("vf", 80);
-  let i = 0, total = 0, vivo = true, bloqueado = false;
+  let i = 0, total = 0, vivo = true, bloqueado = false, seguidas = 0;
+  const repaso = [];
   const t0 = performance.now();
   zona.innerHTML = `<div class="trivia vf">
     <div class="vfCab"><span id="vfSeg">${SEG}</span>s · <span id="vfOk">0</span> ✅</div>
@@ -2725,15 +2753,18 @@ function juegoVF(zona, marcador, fin) {
     if (resta <= 0) terminar();
   }, 250);
   let aciertos = 0;
-  function terminar() { if (!vivo) return; vivo = false; clearInterval(reloj); fin(total); }
+  function terminar() { if (!vivo) return; vivo = false; clearInterval(reloj); fin(total, repaso); }
   zona.querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => {
     if (!vivo || bloqueado) return;
     const bien = Number(b.dataset.v) === preguntas[i].correcta;
-    if (bien) { aciertos++; total += 100; if (navigator.vibrate) navigator.vibrate(10); }
+    seguidas = bien ? seguidas + 1 : 0;
+    const p = bien ? 100 + (seguidas >= 3 ? 50 : 0) : 0;
+    if (bien) { aciertos++; total += p; flotar(zona, seguidas >= 3 ? `+${p} 🔥` : `+${p}`, seguidas >= 3); if (navigator.vibrate) navigator.vibrate(10); }
+    else repaso.push({ q: preguntas[i].pregunta, r: preguntas[i].correcta === 0 ? "Verdadero" : "Falso" });
     $("#vfOk", zona).textContent = aciertos;
     marcador(`${fmt(total)} pts`);
     const av = $("#vfAviso", zona);
-    av.textContent = bien ? "✅ +100" : "❌";
+    av.textContent = bien ? (seguidas >= 3 ? `🔥 ${seguidas} seguidas` : "✅") : "❌";
     av.className = "tAviso " + (bien ? "bien" : "mal");
     b.classList.add(bien ? "ok" : "no");
     bloqueado = true;
@@ -2748,9 +2779,10 @@ function juegoVF(zona, marcador, fin) {
 function juegoLetras(zona, marcador, fin) {
   const SEG = 25;
   const palabras = delBanco("letras", 5);
-  let i = 0, total = 0, vivo = true, timer, t0;
+  let i = 0, total = 0, vivo = true, timer, t0, seguidas = 0;
+  const repaso = [];
   const mostrar = () => {
-    if (i >= palabras.length) { vivo = false; return fin(total); }
+    if (i >= palabras.length) { vivo = false; return fin(total, repaso); }
     const w = palabras[i].opciones[0];
     let letras = barajar([...w].map((l, k) => ({ l, k })));
     if (letras.map((x) => x.l).join("") === w && w.length > 1) letras = letras.reverse();
@@ -2792,8 +2824,12 @@ function juegoLetras(zona, marcador, fin) {
     function siguiente(bien, tiempo = false) {
       clearTimeout(timer);
       const resta = Math.max(0, SEG - (performance.now() - t0) / 1000);
-      const p = bien ? 100 + Math.round((resta / SEG) * 150) : 0;
+      seguidas = bien ? seguidas + 1 : 0;
+      const extra = bien && seguidas >= 3 ? 50 : 0;
+      const p = bien ? 100 + Math.round((resta / SEG) * 150) + extra : 0;
       total += p;
+      if (bien) flotar(zona, extra ? `+${p} 🔥 COMBO` : `+${p}`, !!extra);
+      else repaso.push({ q: palabras[i].pregunta, r: w });
       marcador(`${fmt(total)} pts`);
       zona.querySelectorAll("button").forEach((b) => (b.disabled = true));
       slots.forEach((s, k) => (s.textContent = w[k]));

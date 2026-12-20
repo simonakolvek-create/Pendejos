@@ -579,7 +579,7 @@ body.enChat main { padding-bottom: calc(env(safe-area-inset-bottom) + 150px); }
 .ligaRank { border-color: var(--neon); color: var(--neon); background: transparent; }
 .juego .tReloj i { background: var(--neon); }
 .juego .jCab b { color: var(--neon); }
-.juego .jInicio .btn.primario { background: var(--neon); color: #141413; font-weight: 800; }
+.juego .jInicio .btn.primario { background: var(--neon); border-color: var(--neon); color: #141413; font-weight: 800; }
 .fichas button { background: var(--neon); color: #141413; box-shadow: 0 0 12px rgba(198,255,61,.35); }
 .slots span { border-color: var(--neon); }
 .slots.bien span { color: var(--neon); border-color: var(--neon); }
@@ -588,3 +588,16 @@ body.enChat main { padding-bottom: calc(env(safe-area-inset-bottom) + 150px); }
 .velo .liga .ligaHoy small, .velo .liga .ligaHoy b { color: var(--neon); }
 .velo .liga .ligaHoy p { color: #cfcfca; }
 .velo .liga .ligaHoy .btn.primario { background: var(--neon); color: #141413; font-weight: 800; }
+.flota { position: absolute; left: 50%; top: 42%; transform: translateX(-50%); font-size: 2rem; font-weight: 900; color: var(--neon); text-shadow: 0 0 16px rgba(198,255,61,.7); pointer-events: none; animation: flotar 1.1s ease-out forwards; z-index: 5; white-space: nowrap; }
+.flota.combo { color: #ffb347; text-shadow: 0 0 18px rgba(255,140,0,.8); font-size: 2.2rem; }
+@keyframes flotar { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.7); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -70px) scale(1); } }
+.trivia { position: relative; }
+.repaso { width: 100%; max-width: 320px; text-align: left; background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 12px; margin: 4px 0 10px; max-height: 32vh; overflow: auto; }
+.repaso summary { font-weight: 700; cursor: pointer; }
+.repaso div { padding: 7px 0; border-bottom: 1px dashed rgba(255,255,255,.15); font-size: .85rem; }
+.repaso div:last-child { border-bottom: 0; }
+.repaso span { display: block; opacity: .8; }
+.repaso b { color: var(--neon); }
+.racha { font-size: .75rem; font-weight: 800; color: #e8590c; }
+.rachaYo { color: var(--neon); font-weight: 700; }
+.ligaHome .btn.primario, .velo .liga .ligaHoy .btn.primario { border-color: var(--neon); }

@@ -52,8 +52,24 @@ async function construir(modo: string, extra: any = {}): Promise<Msg[]> {
     return r;
   };
   const m: Msg[] = [];
+  // juego de la Liga según el día (domingo … sábado), igual que en la app
+  const JUEGOS_DIA = [["🔤", "Letras revueltas"], ["🧠", "Trivia"], ["🌍", "Banderas"], ["🎬", "Adivina con emojis"], ["⚡", "Verdadero o falso"], ["📈", "¿Más o menos?"], ["🎾", "Deportes"]];
+  const [hy, hmo, hdd] = hoy.split("-").map(Number);
+  const [icoJ, nomJ] = JUEGOS_DIA[new Date(Date.UTC(hy, hmo - 1, hdd)).getUTCDay()];
 
-  if (modo === "directo") {
+  if (modo === "liga_tarde") {
+    const { data: hoyP } = await sb.from("liga_partidas").select("amigo_id, puntos").eq("fecha", hoy);
+    const jugaron = new Set((hoyP || []).map((x) => x.amigo_id));
+    const lider = [...(hoyP || [])].sort((a, b) => b.puntos - a.puntos)[0];
+    for (const a of amigos || []) {
+      if (!a.usuario || jugaron.has(a.id)) continue;
+      m.push({
+        title: `${icoJ} ¿Hoy no juegas, ${a.nombre}?`,
+        body: lider ? `${nombre(lider.amigo_id)} va ganando ${nomJ} con ${lider.puntos}. ¿Lo vas a permitir? 😏` : `Nadie ha jugado ${nomJ} hoy. ¡Pon la marca! 🏆`,
+        tag: `liga-tarde-${hoy}`, cat: "liga", url: "./", solo: a.usuario,
+      });
+    }
+  } else if (modo === "directo") {
     const destino = amigos?.find((a) => a.id === extra.para);
     if (destino?.usuario) m.push({ title: String(extra.titulo || "Pendejos").slice(0, 80), body: String(extra.mensaje || "").slice(0, 200), tag: `dir-${Date.now()}`, url: "./#ranking", solo: destino.usuario });
   } else if (modo === "chismes") {
@@ -107,10 +123,11 @@ async function construir(modo: string, extra: any = {}): Promise<Msg[]> {
         for (const v of vAyer) cuenta[v.votado] = (cuenta[v.votado] || 0) + 1;
         const max = Math.max(...Object.values(cuenta));
         const gan = Object.keys(cuenta).filter((k) => cuenta[k] === max).map(nombre);
-        previo = gan.length === 1 ? `Ayer ganó ${gan[0]} 👑 · ` : `Ayer empataron ${gan.slice(0, -1).join(", ")} y ${gan.at(-1)} 🤝 · `;
+        previo = gan.length === 1 ? `Ayer ganó ${gan[0]} 👑 · ` : `Ayer empataron ${gan.slice(0, -1).join(", ")} y ${gan[gan.length - 1]} 🤝 · `;
       }
       m.push({ title: "🤔 Pregunta del día", body: `${previo}Hoy: ${p} Vota en la app 👀`, tag: `pregunta-${hoy}`, cat: "pregunta" });
     }
+    m.push({ title: `🎮 Hoy toca ${icoJ} ${nomJ}`, body: "Reto del día de la Liga Pendeja: 3 intentos para poner la marca 🏆", tag: `liga-${hoy}`, cat: "liga", url: "./" });
     const { data: deAyer } = await sb.from("partidos").select("id").eq("fecha", ayer).eq("tipo", "padel");
     if (deAyer?.length) m.push({ title: "⭐ ¿Quién fue el mejor de ayer?", body: "Entra a la app y vota al mejor jugador del día", tag: `voto-${ayer}`, cat: "votos" });
 
