@@ -2043,7 +2043,10 @@ function tarjetaNavidad() {
   const titulo = d === 0 ? "🎄 ¡Feliz Navidad, Pendejos! 🎅" : d === 1 ? "🎅 ¡Mañana es Navidad!" : d > 300 ? "🥂 ¡Feliz año nuevo!" : `🎄 Faltan <b>${d}</b> días para Navidad`;
   const nav = st.navidad;
   return `<section class="navidad conArbol">
+    <div class="navCielo" aria-hidden="true"></div>
+    <div class="guirnalda" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="animation-delay:${(i % 4) * 0.35}s"></i>`).join("")}</div>
     ${nieveHTML()}
+    <div class="navSuelo" aria-hidden="true"></div>
     ${arbolPadel()}
     <div class="navTitulo">${titulo}</div>
     ${nav.intercambio_activo ? `<div class="navBotones"><button class="btn" data-intercambio="1">🎁 Intercambio</button></div>` : ""}

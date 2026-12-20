@@ -689,3 +689,22 @@ body.enChat main { padding-bottom: calc(env(safe-area-inset-bottom) + 150px); }
 .pqBarra span { position: relative; z-index: 1; line-height: 30px; padding-left: 10px; font-weight: 700; font-size: .85rem; }
 .pqFila b { width: 22px; text-align: right; }
 .pregunta2 .lineaVeredicto { background: rgba(255,255,255,.95); }
+/* Navidad: noche nevada con luces */
+.navidad.conArbol { background: radial-gradient(120% 90% at 80% 0%, #1f6b4a 0%, #0f3d2e 45%, #08251c 100%); padding-top: 30px; padding-bottom: 26px; box-shadow: 0 10px 26px rgba(8,37,28,.35); }
+.navCielo { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(1.5px 1.5px at 12% 30%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, #fff, transparent), radial-gradient(1.5px 1.5px at 48% 22%, #fff, transparent), radial-gradient(1px 1px at 64% 55%, #fff, transparent), radial-gradient(1.5px 1.5px at 22% 85%, #fff, transparent), radial-gradient(1px 1px at 55% 88%, #fff, transparent); opacity: .7; animation: titila 3s ease-in-out infinite; }
+@keyframes titila { 0%,100% { opacity: .7; } 50% { opacity: .35; } }
+.guirnalda { position: absolute; top: 0; left: 0; right: 0; height: 22px; display: flex; justify-content: space-around; align-items: flex-start; pointer-events: none; }
+.guirnalda::before { content: ""; position: absolute; left: -5%; right: -5%; top: -14px; height: 26px; border-bottom: 2px solid rgba(255,255,255,.35); border-radius: 0 0 50% 50%; }
+.guirnalda i { position: relative; width: 8px; height: 11px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; margin-top: 8px; animation: foco 1.4s ease-in-out infinite; }
+.guirnalda i:nth-child(4n+1) { background: #ff4d4d; color: #ff4d4d; }
+.guirnalda i:nth-child(4n+2) { background: #ffd43b; color: #ffd43b; }
+.guirnalda i:nth-child(4n+3) { background: #4dabf7; color: #4dabf7; }
+.guirnalda i:nth-child(4n+4) { background: #c6ff3d; color: #c6ff3d; }
+.guirnalda i:nth-child(even) { margin-top: 11px; }
+@keyframes foco { 0%,100% { opacity: 1; box-shadow: 0 0 8px 2px currentColor; } 50% { opacity: .35; box-shadow: none; } }
+.navSuelo { position: absolute; left: -10%; right: -10%; bottom: -18px; height: 36px; background: #f8f9fa; border-radius: 50% 50% 0 0 / 100% 100% 0 0; opacity: .95; pointer-events: none; }
+.navidad.conArbol .navTitulo, .navidad.conArbol .navBotones { position: relative; z-index: 2; }
+.navidad.conArbol .arbolPadel { z-index: 2; top: auto; bottom: 8px; transform: none; }
+.navidad .nieve i { animation-name: nevar; }
+@keyframes nevar { from { transform: translateY(0) rotate(0); } to { transform: translateY(240px) rotate(200deg); } }
+.navidad.conArbol .navBotones .btn { background: #c92a2a; border-color: #c92a2a; color: #fff; font-weight: 800; }
