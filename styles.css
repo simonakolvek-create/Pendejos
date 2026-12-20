@@ -666,3 +666,26 @@ body.enChat main { padding-bottom: calc(env(safe-area-inset-bottom) + 150px); }
 .lhJugar span { font-size: .78rem; font-weight: 700; letter-spacing: 0; opacity: .75; }
 .lhDatos { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; text-align: center; font-size: .85rem; color: #e8e6dc; }
 .lhDatos .neon { color: var(--neon); font-weight: 700; }
+/* Pregunta del día renovada */
+.pregunta2 { position: relative; overflow: hidden; border-radius: var(--radio); padding: 18px 16px 14px; margin-bottom: 12px; color: #fff; background: linear-gradient(145deg, #5b3df5 0%, #8b5cf6 55%, #c026d3 100%); box-shadow: 0 10px 26px rgba(91,61,245,.3); }
+.pregunta2::after { content: "?"; position: absolute; right: -6px; top: -30px; font-size: 9rem; font-weight: 900; color: rgba(255,255,255,.1); pointer-events: none; }
+.pqEtq { font-weight: 800; letter-spacing: .08em; font-size: .75rem; opacity: .9; }
+.pregunta2 h3 { font-size: 1.35rem; line-height: 1.25; margin: 6px 0 4px; position: relative; text-align: center; }
+.pqInstr { text-align: center; font-size: .85rem; opacity: .85; margin: 6px 0 10px; }
+.pqGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pqPersona { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); border-radius: 14px; padding: 8px 2px 7px; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .74rem; font-weight: 700; transition: transform .12s; }
+.pqPersona:active { transform: scale(.93); background: rgba(255,255,255,.3); }
+.pqPersona .avatar { width: 40px; height: 40px; font-size: 1rem; border: 2px solid rgba(255,255,255,.7); }
+.pqPersona span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+.pqPie { text-align: center; font-size: .8rem; opacity: .9; margin: 12px 0 0; }
+.pqPie .enlace { color: #fff; text-decoration: underline; }
+.pqRes { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+.pqFila { display: flex; align-items: center; gap: 8px; }
+.pqFila .avatar { width: 32px; height: 32px; font-size: .85rem; flex: none; }
+.pqBarra { position: relative; flex: 1; height: 30px; border-radius: 10px; background: rgba(255,255,255,.15); overflow: hidden; }
+.pqBarra i { position: absolute; inset: 0 auto 0 0; background: rgba(255,255,255,.35); border-radius: 10px; }
+.pqFila.top .pqBarra i { background: linear-gradient(90deg, #ffe27a, #f7b733); }
+.pqFila.top .pqBarra span { color: #141413; }
+.pqBarra span { position: relative; z-index: 1; line-height: 30px; padding-left: 10px; font-weight: 700; font-size: .85rem; }
+.pqFila b { width: 22px; text-align: right; }
+.pregunta2 .lineaVeredicto { background: rgba(255,255,255,.95); }

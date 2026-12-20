@@ -2356,21 +2356,33 @@ function tarjetaPregunta() {
   const mio = votos.find((v) => v.votante === st.yo);
   let cuerpo;
   if (!mio) {
-    cuerpo = `<div class="chips grandes">${st.amigos.map((a) => `<button class="chip" data-pregunta="${a.id}">${esc(a.nombre)}</button>`).join("")}</div>
-      <small class="sub">Vota para ver los resultados 👀</small>`;
+    cuerpo = `<p class="pqInstr">Toca a quien elijas 👇</p>
+      <div class="pqGrid">${st.amigos.map((a) => `<button class="pqPersona" data-pregunta="${a.id}">${avatar(a)}<span>${esc(a.nombre)}</span></button>`).join("")}</div>
+      <p class="pqPie">🔒 Los resultados se ven cuando votas</p>`;
   } else {
     const cuenta = {};
     for (const v of votos) cuenta[v.votado] = (cuenta[v.votado] || 0) + 1;
     const filas = Object.entries(cuenta).sort((a, b) => b[1] - a[1]);
     const max = filas[0]?.[1] || 1;
-    cuerpo = `${filas.map(([id, n], i) => `<div class="voto ${i === 0 ? "top" : ""}"><span>${i === 0 ? "👑 " : ""}${esc(nombre(id))}</span><i style="width:${Math.round((n / max) * 100)}%"></i><b>${n}</b></div>`).join("")}
-      <small class="sub">${votos.length} de ${st.amigos.length} han votado · tú votaste por ${esc(nombre(mio.votado))} · <button class="enlace mini" data-cambiarpregunta="1">cambiar</button></small>`;
+    cuerpo = `<div class="pqRes">${filas.map(([id, n], i) => `<div class="pqFila ${i === 0 ? "top" : ""}">
+        ${avatar(st.amigos.find((x) => x.id === id))}
+        <div class="pqBarra"><span>${i === 0 ? "👑 " : ""}${esc(nombre(id))}</span><i style="width:${Math.round((n / max) * 100)}%"></i></div>
+        <b>${n}</b></div>`).join("")}</div>
+      <p class="pqPie">🗳️ ${votos.length} de ${st.amigos.length} votaron · tú: <b>${esc(nombre(mio.votado))}</b> · <button class="enlace mini" data-cambiarpregunta="1">cambiar</button></p>`;
   }
-  return `<section class="tarjeta pregunta"><small class="etq">🤔 PREGUNTA DEL DÍA</small><h3>${esc(texto)}</h3>${cuerpo}${lineaVeredicto()}</section>`;
+  return `<section class="pregunta2">
+    <small class="pqEtq">🤔 PREGUNTA DEL DÍA</small>
+    <h3>${esc(texto)}</h3>
+    ${cuerpo}
+    ${lineaVeredicto()}
+  </section>`;
 }
 async function votarPregunta(id) {
   if (!necesitoYo()) return;
   const fila = { fecha: hoyISO(), votante: st.yo, votado: id };
+  st.votosPregunta = [...st.votosPregunta.filter((v) => !(v.fecha === fila.fecha && v.votante === st.yo)), fila];
+  if (navigator.vibrate) navigator.vibrate(12);
+  pintar();
   const { error: e } = await sb.from("votos_pregunta").upsert(fila);
   if (e) return error(e);
   st.cambiandoPregunta = false;
