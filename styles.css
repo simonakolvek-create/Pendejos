@@ -603,3 +603,9 @@ body.enChat main { padding-bottom: calc(env(safe-area-inset-bottom) + 150px); }
 .ligaHome .btn.primario, .velo .liga .ligaHoy .btn.primario { border-color: var(--neon); }
 .lineaHoy { display: flex; justify-content: space-between; align-items: center; margin: 0 4px 10px; font-size: .88rem; font-weight: 600; color: #4a4843; }
 .lineaHoy #clima { font-weight: 700; color: var(--texto); }
+.ligaHome .ligaFila { align-items: center; margin-top: 4px; }
+.ligaHome .ligaJuego { font-size: 1.45rem; line-height: 1.15; }
+.ligaPills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.ligaPills span { background: #2a2a28; color: #e8e6dc; border-radius: 99px; padding: 5px 10px; font-size: .8rem; font-weight: 600; }
+.ligaPills span.neon { color: var(--neon); }
+.ligaPills .ligaRank { margin-left: auto; padding: 5px 12px; }

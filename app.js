@@ -2499,17 +2499,21 @@ function tarjetaLiga() {
   const yo = rk.findIndex(([id]) => id === st.yo);
   const quedan = 3 - misIntentos();
   const retos = retosParaMi();
+  const r = racha(st.yo);
   return `<section class="ligaHome">
-    <small>🏟️ RETO DE HOY · LA LIGA PENDEJA</small>
+    <small>🎮 RETO DE HOY</small>
     <div class="ligaFila">
-      <div>
-        <b class="ligaJuego">${j.n}</b>
-        <span class="ligaInfo">${rk.length ? `👑 ${esc(nombre(rk[0][0]))} · ${fmt(rk[0][1])} ${j.u}${yo > 0 ? ` · Tú vas ${yo + 1}º` : yo === 0 ? " · ¡Eres tú! 😎" : ""}` : "Nadie ha jugado hoy. ¡Pon la marca! 🏆"}</span>
-      </div>
-      <button class="btn primario" data-jugar="1" ${quedan ? "" : "disabled"}>${quedan ? `▶ Jugar` : "Mañana más"}</button>
+      <b class="ligaJuego">${j.n}</b>
+      <button class="btn primario" data-jugar="1" ${quedan ? "" : "disabled"}>${quedan ? `▶ Jugar` : "Mañana"}</button>
     </div>
-    <div class="ligaPie"><small class="ligaIntentos">${quedan ? `Te quedan ${quedan} de 3 intentos` : "Ya usaste tus 3 intentos de hoy"} · ⭐ Meta: ${estrellasSemana()}/${metaLiga()}${racha(st.yo) >= 1 ? `<br><b class="rachaYo">🔥 ${racha(st.yo)} día${racha(st.yo) === 1 ? "" : "s"} seguido${racha(st.yo) === 1 ? "" : "s"}${misIntentos() ? "" : " · ¡juega hoy o la pierdes!"}</b>` : ""}</small><button class="ligaRank" data-rankingliga="1">📊 Ranking</button></div>
-    ${retos.map((r) => `<button class="retoAviso" data-reto="${r.id}">⚔️ <b>${esc(nombre(r.de))}</b> te retó en ${JUEGOS[r.juego].n}: ${fmt(r.puntos_de)} · quedan ${horasRestan(r)} h <span>Aceptar →</span></button>`).join("")}
+    <div class="ligaPills">
+      <span>${rk.length ? `👑 ${esc(nombre(rk[0][0]))} · ${fmt(rk[0][1])}` : "🏆 ¡Pon la marca!"}</span>
+      ${yo > 0 ? `<span>Tú: ${yo + 1}º</span>` : ""}
+      ${r ? `<span class="neon">🔥 ${r}</span>` : ""}
+      <span>🎯 ${quedan}/3</span>
+      <button class="ligaRank" data-rankingliga="1">📊</button>
+    </div>
+    ${retos.map((x) => `<button class="retoAviso" data-reto="${x.id}">⚔️ <b>${esc(nombre(x.de))}</b> te retó: ${fmt(x.puntos_de)} <span>Aceptar →</span></button>`).join("")}
   </section>`;
 }
 const metaLiga = () => Number(ajuste("meta_liga")) || 50;
