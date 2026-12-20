@@ -1057,9 +1057,11 @@ function verPerfil(id) {
 
     <div class="botones">
       ${puedeEditar ? `<button class="btn" id="editar">✏️ Editar perfil</button>` : ""}
+      ${puedeEditar ? `<label class="btn">🎾 Foto de pádel<input type="file" accept="image/*" hidden id="fotoPadelPerfil"></label>` : ""}
       <button class="btn primario" id="cerrar">Cerrar</button>
     </div>`, () => verPerfil(id));
   $("#cerrar", v).onclick = cerrarHoja;
+  $("#fotoPadelPerfil", v)?.addEventListener("change", (e) => { if (e.target.files[0]) { cerrarHoja(); subirCromo(e.target.files[0], id); } });
   $("#editar", v)?.addEventListener("click", () => formAmigo(a));
 }
 
@@ -3015,7 +3017,7 @@ function seccionCromos() {
   const rank = calcularRanking("todo").tabla;
   return `<section class="tarjeta">
     <div class="mesNav"><h2>🃏 Los jugadores</h2>${yo ? `<label class="btn primario chico">${yo.foto_padel_ruta ? "📷 Cambiar mi foto" : "📷 Subir mi foto"}<input type="file" accept="image/*" hidden id="subirCromo"></label>` : ""}</div>
-    <p class="sub" style="margin-top:-6px">Cada quien sube una foto jugando pádel. 🎾</p>
+    <p class="sub" style="margin-top:-6px">${st.esAdmin ? "Toca a cualquiera y luego “🎾 Foto de pádel” para subir la suya." : "Sube tu foto jugando pádel. 🎾"}</p>
     <div class="cromos">${st.amigos.map((a) => {
       const url = (a.foto_padel_ruta && st.urls[a.foto_padel_ruta]) || (a.foto_ruta && st.urls[a.foto_ruta]);
       const r = rank.find((x) => x.id === a.id);
@@ -3028,12 +3030,12 @@ function seccionCromos() {
     }).join("")}</div>
   </section>`;
 }
-async function subirCromo(file) {
+async function subirCromo(file, id = st.yo) {
   try {
-    toast("Subiendo tu foto… 🎾");
-    const yo = st.amigos.find((a) => a.id === st.yo);
+    toast("Subiendo la foto… 🎾");
+    const yo = st.amigos.find((a) => a.id === id);
     const ruta = await subirImagen(file, "padel", 900);
-    const { error: e } = await sb.from("amigos").update({ foto_padel_ruta: ruta }).eq("id", st.yo);
+    const { error: e } = await sb.from("amigos").update({ foto_padel_ruta: ruta }).eq("id", id);
     if (e) throw e;
     if (yo?.foto_padel_ruta) sb.storage.from(BUCKET).remove([yo.foto_padel_ruta]);
     toast("¡Foto de pádel lista! 📸"); cargarTodo();
