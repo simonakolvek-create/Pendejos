@@ -194,7 +194,7 @@ async function cargarTodo() {
     const [lg, rt, tv, cr] = await Promise.all([
       sb.from("liga_partidas").select("*").gte("fecha", iso(new Date(Date.now() - 40 * 864e5))),
       sb.from("liga_retos").select("*").gte("creado_en", new Date(Date.now() - 14 * 864e5).toISOString()).order("creado_en", { ascending: false }),
-      sb.from("trivia").select("pregunta, opciones, correcta"),
+      sb.from("trivia").select("categoria, pregunta, opciones, correcta"),
       sb.from("chismes_respuestas").select("*").order("creado_en").limit(1000),
     ]);
     st.ligaLista = !lg.error;
@@ -1406,13 +1406,7 @@ function seccionesExtraRanking(anio) {
       ${mejorRacha?.mejor ? `<div class="fila"><small>Récord de racha: <b>${esc(nombre(mejorRacha.id))}</b> con ${mejorRacha.mejor} seguidas</small></div>` : ""}
     </section>` : ""}
 
-    ${st.extras ? `<section class="tarjeta">
-      <div class="mesNav"><h2>⚡ Torneos relámpago</h2><button class="btn primario" id="nuevoTorneo">+ Nuevo</button></div>
-      ${st.torneos.length ? st.torneos.map((t) => {
-        const c = campeonTorneo(t);
-        return `<button class="fila clic" data-torneo="${t.id}"><b>${esc(t.nombre)}</b> <small>· ${fechaCorta(t.fecha)}</small><br><small>${c ? `🏆 ${c.map((id) => esc(nombre(id))).join(" y ")}` : "En juego…"}</small></button>`;
-      }).join("") : `<p class="vacio">Elige a los que juegan, la app sortea las parejas y arma el cuadro.</p>`}
-    </section>` : ""}`;
+`;
 }
 
 // ---------- Torneo relámpago ----------
@@ -1680,7 +1674,7 @@ document.addEventListener("change", (e) => {
 
 // ---------- Clics globales ----------
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-reac],[data-coment],[data-rsvp],[data-mvp],[data-resumen],[data-jugadores],[data-wa],[data-intercambio],[data-adviento],[data-agendarpadel],[data-album],[data-pregunta],[data-cambiarpregunta],[data-chismes],[data-jugar],[data-perfil],[data-reto],[data-retar],[data-ligatab],[data-editarmeta],[data-veredicto],[data-hilo]");
+  const t = e.target.closest("[data-reac],[data-coment],[data-rsvp],[data-mvp],[data-resumen],[data-jugadores],[data-wa],[data-intercambio],[data-adviento],[data-agendarpadel],[data-album],[data-pregunta],[data-cambiarpregunta],[data-chismes],[data-jugar],[data-perfil],[data-reto],[data-retar],[data-ligatab],[data-editarmeta],[data-veredicto],[data-hilo],[data-rankingliga]");
   if (!t) return;
   if (t.dataset.reac) { const [tipo, id, em] = t.dataset.reac.split("|"); toggleReaccion(tipo, id, em); }
   else if (t.dataset.coment) { const [tipo, id] = t.dataset.coment.split("|"); verComentarios(tipo, id); }
@@ -1699,7 +1693,8 @@ document.addEventListener("click", (e) => {
   else if (t.dataset.jugar) abrirJuego();
   else if (t.dataset.reto) { const r = st.retos.find((x) => x.id === t.dataset.reto); if (r) abrirJuego(r.juego, r); }
   else if (t.dataset.retar) { const [j, p] = t.dataset.retar.split("|"); elegirRetado(j, Number(p)); }
-  else if (t.dataset.ligatab) { st.ligaTab = t.dataset.ligatab; pintar(); }
+  else if (t.dataset.ligatab) { st.ligaTab = t.dataset.ligatab; pintar(); if (st.reabrir) st.reabrir(); }
+  else if (t.dataset.rankingliga) verRankingLiga();
   else if (t.dataset.editarmeta) editarMeta();
   else if (t.dataset.veredicto) verVeredicto();
   else if (t.dataset.hilo) verHilo(t.dataset.hilo);
@@ -2445,18 +2440,27 @@ function verChismes() {
 // =============================================================
 //  🏟️ LA LIGA PENDEJA — reto del día, rankings, retos 1 vs 1 y meta del grupo
 // =============================================================
+const quizEst = (p) => (p >= 700 ? 3 : p >= 400 ? 2 : 1);
 const JUEGOS = {
-  bola: { n: "⚡ ¡Bola!", u: "pts", d: "5 rondas. Toca la pelota en cuanto aparezca… pero si tocas antes de tiempo, pierdes la ronda 😅", est: (p) => (p >= 3200 ? 3 : p >= 2600 ? 2 : 1) },
-  trivia: { n: "🧠 Trivia", u: "pts", d: "5 preguntas de cultura general con 10 segundos cada una. Entre más rápido contestes, más puntos.", est: (p) => (p >= 700 ? 3 : p >= 400 ? 2 : 1) },
-  pared: { n: "🎾 La Pared", u: "golpes", d: "Mueve la pala con el dedo y no dejes caer la pelota. Cada vez va más rápido 🔥", est: (p) => (p >= 20 ? 3 : p >= 10 ? 2 : 1) },
+  trivia: { n: "🧠 Trivia", u: "pts", d: "5 preguntas de cultura general, 10 segundos cada una. Entre más rápido, más puntos.", est: quizEst },
+  banderas: { n: "🌍 Banderas", u: "pts", d: "Sale una bandera y eliges el país. 5 banderas, 10 segundos cada una.", est: quizEst },
+  emojis: { n: "🎬 Adivina con emojis", u: "pts", d: "Películas, canciones, ciudades y refranes escondidos en emojis. 5 rondas.", est: quizEst },
+  vf: { n: "⚡ Verdadero o falso", u: "pts", d: "60 segundos para contestar todas las que puedas. ¡Rápido!", est: (p) => (p >= 2000 ? 3 : p >= 1200 ? 2 : 1) },
+  masmenos: { n: "📈 ¿Más o menos?", u: "pts", d: "Dos opciones: ¿cuál es más grande, más alta, más antigua…? 8 rondas de 7 segundos.", est: (p) => (p >= 1100 ? 3 : p >= 700 ? 2 : 1) },
+  deportes: { n: "🎾 Deportes", u: "pts", d: "Pádel, fútbol, tenis, Mundiales y Olimpiadas. 5 preguntas.", est: quizEst },
+  letras: { n: "🔤 Letras revueltas", u: "pts", d: "Ordena las letras para formar la palabra. 5 palabras, 25 segundos cada una.", est: (p) => (p >= 850 ? 3 : p >= 450 ? 2 : 1) },
+  // juegos anteriores (solo para el historial)
+  bola: { n: "⚡ ¡Bola!", u: "pts", est: (p) => (p >= 3200 ? 3 : p >= 2600 ? 2 : 1) },
+  pared: { n: "🎾 La Pared", u: "golpes", est: (p) => (p >= 20 ? 3 : p >= 10 ? 2 : 1) },
 };
-const ORDEN_JUEGOS = ["bola", "trivia", "pared"];
+// Domingo … sábado
+const JUEGO_POR_DIA = ["letras", "trivia", "banderas", "emojis", "vf", "masmenos", "deportes"];
 const PUNTOS_LUGAR = [10, 7, 5, 3, 2, 1, 1, 1, 1];
 const fmt = (n) => Number(n).toLocaleString("es-MX");
 
-function juegoDeHoy() {
+function juegoDeHoy(desplazar = 0) {
   const [y, m, d] = hoyISO().split("-").map(Number);
-  return ORDEN_JUEGOS[Math.floor(Date.UTC(y, m - 1, d) / 864e5) % ORDEN_JUEGOS.length];
+  return JUEGO_POR_DIA[(new Date(y, m - 1, d).getDay() + desplazar) % 7];
 }
 function lunesISO() {
   const d = new Date();
@@ -2482,7 +2486,7 @@ function rankingPeriodo(desde) {
   return Object.entries(tot).sort((a, b) => b[1].pts - a[1].pts || b[1].oros - a[1].oros);
 }
 const estrellasSemana = () => st.liga.filter((x) => x.fecha >= lunesISO()).reduce((s, x) => s + (x.estrellas || 1), 0);
-const retosParaMi = () => st.retos.filter((r) => r.para === st.yo && r.estado === "pendiente" && new Date(r.vence) > new Date());
+const retosParaMi = () => st.retos.filter((r) => r.para === st.yo && r.estado === "pendiente" && new Date(r.vence) > new Date() && MOTORES[r.juego]);
 const horasRestan = (r) => Math.max(1, Math.ceil((new Date(r.vence) - Date.now()) / 36e5));
 const medalla = (i) => ["🥇", "🥈", "🥉"][i] || `${i + 1}.`;
 
@@ -2503,7 +2507,7 @@ function tarjetaLiga() {
       </div>
       <button class="btn primario" data-jugar="1" ${quedan ? "" : "disabled"}>${quedan ? `▶ Jugar` : "Mañana más"}</button>
     </div>
-    <small class="ligaIntentos">${quedan ? `Te quedan ${quedan} de 3 intentos` : "Ya usaste tus 3 intentos de hoy"} · ⭐ Meta del grupo: ${estrellasSemana()}/${metaLiga()}</small>
+    <div class="ligaPie"><small class="ligaIntentos">${quedan ? `Te quedan ${quedan} de 3 intentos` : "Ya usaste tus 3 intentos de hoy"} · ⭐ Meta: ${estrellasSemana()}/${metaLiga()}</small><button class="ligaRank" data-rankingliga="1">📊 Ranking</button></div>
     ${retos.map((r) => `<button class="retoAviso" data-reto="${r.id}">⚔️ <b>${esc(nombre(r.de))}</b> te retó en ${JUEGOS[r.juego].n}: ${fmt(r.puntos_de)} · quedan ${horasRestan(r)} h <span>Aceptar →</span></button>`).join("")}
   </section>`;
 }
@@ -2530,23 +2534,16 @@ function seccionLiga() {
   }
   const est = estrellasSemana(), meta = metaLiga();
   const pct = Math.min(100, Math.round((est / meta) * 100));
-  const paraMi = retosParaMi();
-  const misEnviados = st.retos.filter((r) => r.de === st.yo && r.estado === "pendiente" && new Date(r.vence) > new Date());
-  const cerrados = st.retos.filter((r) => r.estado !== "pendiente").slice(0, 4);
-  const miMejor = rankingDia(hoy).find(([id]) => id === st.yo);
-  return `<section class="tarjeta liga">
-    <div class="mesNav"><h2>🏟️ La Liga Pendeja</h2></div>
+  return `<section class="liga">
+    <h3>🏟️ La Liga Pendeja</h3>
     <div class="ligaHoy">
       <small>RETO DE HOY</small>
       <b>${j.n}</b>
       <p>${j.d}</p>
       <div class="ligaBotones">
         <button class="btn primario" data-jugar="1" ${quedan ? "" : "disabled"}>${quedan ? `▶ Jugar · quedan ${quedan}` : "Mañana más 💤"}</button>
-        ${miMejor ? `<button class="btn claro" data-retar="${clave}|${miMejor[1]}">⚔️ Retar con mi ${fmt(miMejor[1])}</button>` : ""}
       </div>
     </div>
-
-    ${paraMi.map((r) => `<button class="retoAviso" data-reto="${r.id}">⚔️ <b>${esc(nombre(r.de))}</b> te retó en ${JUEGOS[r.juego].n}: ${fmt(r.puntos_de)} · quedan ${horasRestan(r)} h <span>Aceptar →</span></button>`).join("")}
 
     <div class="tabsLiga">
       ${[["hoy", "Hoy"], ["semana", "Semana"], ["mes", "Mes"]].map(([k, t]) => `<button data-ligatab="${k}" class="${tab === k ? "on" : ""}">${t}</button>`).join("")}
@@ -2561,17 +2558,13 @@ function seccionLiga() {
       <small class="sub">Cada partida da de 1 a 3 ⭐ según qué tan bien te fue. El que no juega, le falla al grupo 😤</small>
     </div>
 
-    ${misEnviados.length || cerrados.length ? `<div class="retosLista"><b>⚔️ Retos</b>
-      ${misEnviados.map((r) => `<div class="retoFila">⏳ Retaste a <b>${esc(nombre(r.para))}</b> en ${JUEGOS[r.juego].n} (${fmt(r.puntos_de)}) · le quedan ${horasRestan(r)} h</div>`).join("")}
-      ${cerrados.map((r) => {
-        const gana = r.estado === "ganado" ? r.para : r.de, pierde = r.estado === "ganado" ? r.de : r.para;
-        return r.estado === "gallina"
-          ? `<div class="retoFila">🐔 <b>${esc(nombre(r.para))}</b> no se atrevió con ${esc(nombre(r.de))}</div>`
-          : `<div class="retoFila">🏆 <b>${esc(nombre(gana))}</b> le ganó a ${esc(nombre(pierde))} · ${fmt(Math.max(r.puntos_de, r.puntos_para))} vs ${fmt(Math.min(r.puntos_de, r.puntos_para))}</div>`;
-      }).join("")}
-    </div>` : ""}
-    <small class="sub">Mañana toca: ${JUEGOS[ORDEN_JUEGOS[(ORDEN_JUEGOS.indexOf(clave) + 1) % ORDEN_JUEGOS.length]].n}</small>
+    <small class="sub">Mañana toca: ${JUEGOS[juegoDeHoy(1)].n}</small>
   </section>`;
+}
+
+function verRankingLiga() {
+  const v = hoja(`${seccionLiga()}<div class="botones"><button class="btn" id="cerrar">Cerrar</button></div>`, verRankingLiga);
+  $("#cerrar", v).onclick = cerrarHoja;
 }
 
 async function editarMeta() {
@@ -2667,172 +2660,187 @@ function abrirJuego(clave = juegoDeHoy(), reto = null) {
     $("#jInicio", div).hidden = true;
     const zona = $("#jZona", div);
     zona.innerHTML = "";
-    limpiar = ({ pared: juegoPared, bola: juegoBola, trivia: juegoTrivia }[clave])(zona, marcador, terminar);
+    limpiar = MOTORES[clave](zona, marcador, terminar);
   };
   $("#jEmpezar", div).onclick = empezar;
 }
 
-// 🎾 La Pared
-function juegoPared(zona, marcador, fin) {
-  zona.innerHTML = `<canvas class="jCanvas"></canvas>`;
-  const cv = zona.firstChild, ctx = cv.getContext("2d");
-  const r = window.devicePixelRatio || 1;
-  const W = cv.clientWidth, H = cv.clientHeight;
-  cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0);
-  const pala = { x: W / 2, w: Math.max(80, W * 0.24), y: H - 60 };
-  const bola = { x: W / 2, y: H * 0.3, vx: (Math.random() > 0.5 ? 1 : -1) * 2.6, vy: 3.2, r: 9 };
-  let pts = 0, raf, vivo = true;
-  marcador("0 golpes");
-  const mover = (x) => { pala.x = Math.max(pala.w / 2, Math.min(W - pala.w / 2, x)); };
-  cv.addEventListener("touchmove", (e) => { e.preventDefault(); mover(e.touches[0].clientX - cv.getBoundingClientRect().left); }, { passive: false });
-  cv.addEventListener("touchstart", (e) => mover(e.touches[0].clientX - cv.getBoundingClientRect().left), { passive: true });
-  cv.addEventListener("mousemove", (e) => mover(e.clientX - cv.getBoundingClientRect().left));
-  const dibujar = () => {
-    ctx.fillStyle = "#1e5c8a"; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 2;
-    ctx.strokeRect(10, 10, W - 20, H - 20);
-    ctx.beginPath(); ctx.moveTo(10, H * 0.45); ctx.lineTo(W - 10, H * 0.45); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(W / 2, H * 0.45); ctx.lineTo(W / 2, H - 10); ctx.stroke();
-    ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(0, 0, W, 10); ctx.fillRect(0, 0, 10, H); ctx.fillRect(W - 10, 0, 10, H);
-    ctx.fillStyle = "#141413"; ctx.beginPath(); ctx.roundRect(pala.x - pala.w / 2, pala.y, pala.w, 14, 7); ctx.fill();
-    ctx.fillStyle = "#d97757"; ctx.beginPath(); ctx.roundRect(pala.x - pala.w / 2 + 4, pala.y + 3, pala.w - 8, 8, 4); ctx.fill();
-    ctx.fillStyle = "#d4f03a"; ctx.beginPath(); ctx.arc(bola.x, bola.y, bola.r, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(bola.x - 4, bola.y, bola.r - 2, -1, 1); ctx.stroke();
-  };
-  const paso = () => {
-    if (!vivo) return;
-    bola.x += bola.vx; bola.y += bola.vy;
-    if (bola.x < 10 + bola.r) { bola.x = 10 + bola.r; bola.vx *= -1; }
-    if (bola.x > W - 10 - bola.r) { bola.x = W - 10 - bola.r; bola.vx *= -1; }
-    if (bola.y < 10 + bola.r) { bola.y = 10 + bola.r; bola.vy *= -1; }
-    if (bola.vy > 0 && bola.y + bola.r >= pala.y && bola.y + bola.r <= pala.y + 16 && Math.abs(bola.x - pala.x) <= pala.w / 2 + bola.r) {
-      const off = (bola.x - pala.x) / (pala.w / 2);
-      const v = Math.min(Math.hypot(bola.vx, bola.vy) * 1.06, 14);
-      bola.vx = v * Math.sin(off); bola.vy = -Math.abs(v * Math.cos(off));
-      bola.y = pala.y - bola.r;
-      pts++; marcador(`${pts} golpes`);
-      pala.w = Math.max(56, pala.w - 1.5);
-      if (navigator.vibrate) navigator.vibrate(10);
-    }
-    if (bola.y > H + 30) { vivo = false; return fin(pts); }
-    dibujar();
-    raf = requestAnimationFrame(paso);
-  };
-  dibujar();
-  const t = setTimeout(() => (raf = requestAnimationFrame(paso)), 500);
-  return () => { vivo = false; clearTimeout(t); cancelAnimationFrame(raf); };
-}
+// ---------- Motores de los juegos diarios ----------
+const barajar = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const delBanco = (cat, n) => barajar(st.trivia.filter((q) => (q.categoria || "trivia") === cat)).slice(0, n);
 
-// ⚡ ¡Bola! — reflejos
-function juegoBola(zona, marcador, fin) {
-  zona.innerHTML = `<div class="bolaPista"><div class="bolaMsg"></div><div class="bolaPelota" hidden></div></div>`;
-  const pista = zona.firstChild, msg = $(".bolaMsg", pista), pelota = $(".bolaPelota", pista);
-  const RONDAS = 5;
-  let ronda = 0, total = 0, estado = "espera", t0 = 0, timers = [], vivo = true;
-  const later = (fn, ms) => timers.push(setTimeout(() => vivo && fn(), ms));
-  const siguiente = () => {
-    if (ronda >= RONDAS) { vivo = false; return fin(total); }
-    ronda++;
-    estado = "espera";
-    pelota.hidden = true;
-    pista.className = "bolaPista";
-    msg.innerHTML = `<small>Ronda ${ronda} de ${RONDAS}</small><b>Espera…</b>`;
-    marcador(`${fmt(total)} pts`);
-    later(() => {
-      estado = "visible";
-      msg.innerHTML = "";
-      const w = pista.clientWidth, h = pista.clientHeight;
-      pelota.style.left = 40 + Math.random() * (w - 120) + "px";
-      pelota.style.top = 40 + Math.random() * (h - 160) + "px";
-      pelota.hidden = false;
+// Preguntas de opción múltiple (trivia, banderas, emojis, deportes, ¿más o menos?)
+function juegoQuiz(cat, { n = 5, seg = 10, grande = false } = {}) {
+  return (zona, marcador, fin) => {
+    const preguntas = delBanco(cat, n);
+    if (cat === "trivia") {
+      const conCumple = st.amigos.filter((a) => a.cumple_mes);
+      if (conCumple.length >= 2 && Math.random() < 0.6) {
+        const a = conCumple[Math.floor(Math.random() * conCumple.length)];
+        const ops = new Set([a.cumple_mes - 1]);
+        while (ops.size < 4) ops.add(Math.floor(Math.random() * 12));
+        const lista = [...ops];
+        preguntas[0] = { pregunta: `¿En qué mes cumple años ${a.nombre}? 🎂`, opciones: lista.map((m) => MESES[m][0].toUpperCase() + MESES[m].slice(1)), correcta: 0 };
+      }
+    }
+    let i = 0, total = 0, timer, vivo = true, t0;
+    const mostrar = () => {
+      if (i >= preguntas.length) { vivo = false; return fin(total); }
+      const q = preguntas[i];
+      const ops = barajar(q.opciones.map((t, k) => ({ t, ok: k === q.correcta })));
+      marcador(`${fmt(total)} pts`);
+      zona.innerHTML = `<div class="trivia${grande ? " grande" : ""}">
+        <small>Pregunta ${i + 1} de ${preguntas.length}</small>
+        <div class="tReloj"><i></i></div>
+        <h3>${grande ? (() => { const m = q.pregunta.match(/^(.*?)\s*(\(.+\))$/); return m ? `${esc(m[1])}<small class="tTipo">${esc(m[2])}</small>` : esc(q.pregunta); })() : esc(q.pregunta)}</h3>
+        <div class="tOps${ops.length === 2 ? " dos" : ""}">${ops.map((o, k) => `<button data-k="${k}">${esc(o.t)}</button>`).join("")}</div>
+      </div>`;
+      const barra = $(".tReloj i", zona);
+      requestAnimationFrame(() => { barra.style.transition = `width ${seg}s linear`; barra.style.width = "0%"; });
       t0 = performance.now();
-      later(() => { if (estado === "visible") resultado(null); }, 1500);
-    }, 1000 + Math.random() * 2600);
+      timer = setTimeout(() => vivo && responder(-1), seg * 1000);
+      zona.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => responder(Number(b.dataset.k))));
+      function responder(k) {
+        clearTimeout(timer);
+        const resta = Math.max(0, seg - (performance.now() - t0) / 1000);
+        const bien = k >= 0 && ops[k].ok;
+        const p = bien ? 100 + Math.round((resta / seg) * 100) : 0;
+        total += p;
+        zona.querySelectorAll("[data-k]").forEach((b) => {
+          b.disabled = true;
+          const o = ops[Number(b.dataset.k)];
+          if (o.ok) b.classList.add("ok"); else if (Number(b.dataset.k) === k) b.classList.add("no");
+        });
+        $(".tReloj i", zona).style.transition = "none";
+        marcador(`${fmt(total)} pts`);
+        if (bien && navigator.vibrate) navigator.vibrate(15);
+        const aviso = document.createElement("p");
+        aviso.className = "tAviso";
+        aviso.textContent = bien ? `✅ +${p}` : k === -1 ? "⏰ ¡Se acabó el tiempo!" : "❌ Nop";
+        $(".trivia", zona).appendChild(aviso);
+        i++;
+        timer = setTimeout(() => vivo && mostrar(), 1200);
+      }
+    };
+    mostrar();
+    return () => { vivo = false; clearTimeout(timer); };
   };
-  const resultado = (ms) => {
-    estado = "pausa";
-    pelota.hidden = true;
-    const p = ms === null ? 0 : Math.max(0, Math.round(1000 - ms));
-    total += p;
-    marcador(`${fmt(total)} pts`);
-    pista.className = "bolaPista " + (ms === null ? "mal" : "bien");
-    msg.innerHTML = ms === null ? `<b>¡Muy lento! 🐢</b><small>+0</small>` : `<b>${Math.round(ms)} ms</b><small>+${p} pts ${ms < 300 ? "🔥" : ms < 400 ? "⚡" : ""}</small>`;
-    later(siguiente, 1100);
-  };
-  pista.addEventListener("pointerdown", (e) => {
-    if (estado === "espera") {
-      timers.forEach(clearTimeout); timers = [];
-      estado = "pausa";
-      pista.className = "bolaPista mal";
-      msg.innerHTML = `<b>¡Muy pronto! 😅</b><small>Ronda perdida</small>`;
-      later(siguiente, 1100);
-    } else if (estado === "visible" && e.target === pelota) {
-      if (navigator.vibrate) navigator.vibrate(15);
-      resultado(performance.now() - t0);
-    }
-  });
-  siguiente();
-  return () => { vivo = false; timers.forEach(clearTimeout); };
 }
 
-// 🧠 Trivia
-function juegoTrivia(zona, marcador, fin) {
-  const banco = [...st.trivia];
-  const preguntas = [];
-  // una del grupo, si hay cumpleaños registrados
-  const conCumple = st.amigos.filter((a) => a.cumple_mes);
-  if (conCumple.length >= 2 && Math.random() < 0.7) {
-    const a = conCumple[Math.floor(Math.random() * conCumple.length)];
-    const ops = new Set([a.cumple_mes - 1]);
-    while (ops.size < 4) ops.add(Math.floor(Math.random() * 12));
-    const lista = [...ops].sort(() => Math.random() - 0.5);
-    preguntas.push({ pregunta: `¿En qué mes cumple años ${a.nombre}? 🎂`, opciones: lista.map((m) => MESES[m][0].toUpperCase() + MESES[m].slice(1)), correcta: lista.indexOf(a.cumple_mes - 1) });
-  }
-  while (preguntas.length < 5 && banco.length) preguntas.push(banco.splice(Math.floor(Math.random() * banco.length), 1)[0]);
-  preguntas.sort(() => Math.random() - 0.5);
-  let i = 0, total = 0, timer, vivo = true, t0;
-  const SEG = 10;
-  const mostrar = () => {
-    if (i >= preguntas.length) { vivo = false; return fin(total); }
-    const q = preguntas[i];
+// ⚡ Verdadero o falso: 60 segundos, todas las que puedas
+function juegoVF(zona, marcador, fin) {
+  const SEG = 60;
+  const preguntas = delBanco("vf", 80);
+  let i = 0, total = 0, vivo = true, bloqueado = false;
+  const t0 = performance.now();
+  zona.innerHTML = `<div class="trivia vf">
+    <div class="vfCab"><span id="vfSeg">${SEG}</span>s · <span id="vfOk">0</span> ✅</div>
+    <div class="tReloj"><i></i></div>
+    <h3 id="vfTxt"></h3>
+    <div class="tOps dos"><button data-v="0">✅ Verdadero</button><button data-v="1">❌ Falso</button></div>
+    <p class="tAviso" id="vfAviso"></p>
+  </div>`;
+  const barra = $(".tReloj i", zona);
+  requestAnimationFrame(() => { barra.style.transition = `width ${SEG}s linear`; barra.style.width = "0%"; });
+  const pintarQ = () => { if (i >= preguntas.length) return terminar(); $("#vfTxt", zona).textContent = preguntas[i].pregunta; };
+  const reloj = setInterval(() => {
+    const resta = Math.max(0, SEG - Math.floor((performance.now() - t0) / 1000));
+    $("#vfSeg", zona).textContent = resta;
+    if (resta <= 0) terminar();
+  }, 250);
+  let aciertos = 0;
+  function terminar() { if (!vivo) return; vivo = false; clearInterval(reloj); fin(total); }
+  zona.querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => {
+    if (!vivo || bloqueado) return;
+    const bien = Number(b.dataset.v) === preguntas[i].correcta;
+    if (bien) { aciertos++; total += 100; if (navigator.vibrate) navigator.vibrate(10); }
+    $("#vfOk", zona).textContent = aciertos;
     marcador(`${fmt(total)} pts`);
-    zona.innerHTML = `<div class="trivia">
-      <small>Pregunta ${i + 1} de ${preguntas.length}</small>
+    const av = $("#vfAviso", zona);
+    av.textContent = bien ? "✅ +100" : "❌";
+    av.className = "tAviso " + (bien ? "bien" : "mal");
+    b.classList.add(bien ? "ok" : "no");
+    bloqueado = true;
+    setTimeout(() => { b.classList.remove("ok", "no"); bloqueado = false; i++; pintarQ(); }, bien ? 250 : 700);
+  }));
+  marcador("0 pts");
+  pintarQ();
+  return () => { vivo = false; clearInterval(reloj); };
+}
+
+// 🔤 Letras revueltas
+function juegoLetras(zona, marcador, fin) {
+  const SEG = 25;
+  const palabras = delBanco("letras", 5);
+  let i = 0, total = 0, vivo = true, timer, t0;
+  const mostrar = () => {
+    if (i >= palabras.length) { vivo = false; return fin(total); }
+    const w = palabras[i].opciones[0];
+    let letras = barajar([...w].map((l, k) => ({ l, k })));
+    if (letras.map((x) => x.l).join("") === w && w.length > 1) letras = letras.reverse();
+    const elegidas = [];
+    marcador(`${fmt(total)} pts`);
+    zona.innerHTML = `<div class="trivia letras">
+      <small>Palabra ${i + 1} de ${palabras.length}</small>
       <div class="tReloj"><i></i></div>
-      <h3>${esc(q.pregunta)}</h3>
-      <div class="tOps">${q.opciones.map((o, k) => `<button data-k="${k}">${esc(o)}</button>`).join("")}</div>
+      <h3>${esc(palabras[i].pregunta)}</h3>
+      <div class="slots">${[...w].map(() => `<span></span>`).join("")}</div>
+      <div class="fichas">${letras.map((x, k) => `<button data-f="${k}">${x.l}</button>`).join("")}</div>
+      <div class="letrasBotones"><button class="btn claro" id="lBorrar">⌫ Borrar</button><button class="btn claro" id="lSaltar">Saltar →</button></div>
+      <p class="tAviso" id="lAviso"></p>
     </div>`;
     const barra = $(".tReloj i", zona);
     requestAnimationFrame(() => { barra.style.transition = `width ${SEG}s linear`; barra.style.width = "0%"; });
     t0 = performance.now();
-    timer = setTimeout(() => vivo && responder(-1), SEG * 1000);
-    zona.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => responder(Number(b.dataset.k))));
-  };
-  const responder = (k) => {
-    clearTimeout(timer);
-    const q = preguntas[i];
-    const resta = Math.max(0, SEG - (performance.now() - t0) / 1000);
-    const bien = k === q.correcta;
-    const p = bien ? 100 + Math.round(resta * 10) : 0;
-    total += p;
-    zona.querySelectorAll("[data-k]").forEach((b) => {
-      b.disabled = true;
-      if (Number(b.dataset.k) === q.correcta) b.classList.add("ok");
-      else if (Number(b.dataset.k) === k) b.classList.add("no");
-    });
-    $(".tReloj i", zona).style.transition = "none";
-    marcador(`${fmt(total)} pts`);
-    if (bien && navigator.vibrate) navigator.vibrate(15);
-    const aviso = document.createElement("p");
-    aviso.className = "tAviso";
-    aviso.textContent = bien ? `✅ +${p}` : k === -1 ? "⏰ ¡Se acabó el tiempo!" : "❌ Nop";
-    $(".trivia", zona).appendChild(aviso);
-    i++;
-    timer = setTimeout(() => vivo && mostrar(), 1300);
+    timer = setTimeout(() => vivo && siguiente(false, true), SEG * 1000);
+    const slots = zona.querySelectorAll(".slots span");
+    const pintar2 = () => {
+      slots.forEach((s, k) => (s.textContent = elegidas[k] != null ? letras[elegidas[k]].l : ""));
+      zona.querySelectorAll("[data-f]").forEach((b) => (b.disabled = elegidas.includes(Number(b.dataset.f))));
+    };
+    zona.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => {
+      if (elegidas.length >= w.length) return;
+      elegidas.push(Number(b.dataset.f));
+      pintar2();
+      if (elegidas.length === w.length) {
+        const intento = elegidas.map((k) => letras[k].l).join("");
+        if (intento === w) siguiente(true);
+        else {
+          $(".slots", zona).classList.add("mal");
+          setTimeout(() => { if (!vivo) return; $(".slots", zona)?.classList.remove("mal"); elegidas.length = 0; pintar2(); }, 500);
+        }
+      }
+    }));
+    $("#lBorrar", zona).onclick = () => { elegidas.pop(); pintar2(); };
+    $("#lSaltar", zona).onclick = () => siguiente(false);
+    function siguiente(bien, tiempo = false) {
+      clearTimeout(timer);
+      const resta = Math.max(0, SEG - (performance.now() - t0) / 1000);
+      const p = bien ? 100 + Math.round((resta / SEG) * 150) : 0;
+      total += p;
+      marcador(`${fmt(total)} pts`);
+      zona.querySelectorAll("button").forEach((b) => (b.disabled = true));
+      slots.forEach((s, k) => (s.textContent = w[k]));
+      $(".slots", zona).classList.add(bien ? "bien" : "revela");
+      $("#lAviso", zona).textContent = bien ? `✅ +${p}` : tiempo ? `⏰ Era: ${w}` : `Era: ${w}`;
+      if (bien && navigator.vibrate) navigator.vibrate(15);
+      i++;
+      timer = setTimeout(() => vivo && mostrar(), 1400);
+    }
   };
   mostrar();
   return () => { vivo = false; clearTimeout(timer); };
 }
+
+const MOTORES = {
+  trivia: juegoQuiz("trivia"),
+  banderas: juegoQuiz("banderas", { grande: true }),
+  emojis: juegoQuiz("emojis", { grande: true, seg: 12 }),
+  deportes: juegoQuiz("deportes"),
+  masmenos: juegoQuiz("masmenos", { n: 8, seg: 7 }),
+  vf: juegoVF,
+  letras: juegoLetras,
+};
 
 async function enviarChatSilencioso(texto) {
   try { await sb.from("mensajes").insert({ autor: st.yo, texto }); } catch {}
@@ -2844,7 +2852,6 @@ function vistaPadel() {
   return `
     ${tarjetaProximoPadel()}
     ${st.extras ? bloquePremio() : ""}
-    ${seccionLiga()}
     ${vistaRanking()}
     ${seccionCromos()}
     ${recientes.length ? `<section class="tarjeta"><h3>📸 Fotos de los partidos</h3>
