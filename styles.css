@@ -609,3 +609,14 @@ body.enChat main { padding-bottom: calc(env(safe-area-inset-bottom) + 150px); }
 .ligaPills span { background: #2a2a28; color: #e8e6dc; border-radius: 99px; padding: 5px 10px; font-size: .8rem; font-weight: 600; }
 .ligaPills span.neon { color: var(--neon); }
 .ligaPills .ligaRank { margin-left: auto; padding: 5px 12px; }
+/* Árbol de pelotas de pádel */
+.navidad.conArbol { padding-right: 108px; min-height: 118px; }
+.arbolPadel { position: absolute; right: 10px; top: 50%; width: 96px; height: 108px; transform: translateY(-50%); z-index: 1; overflow: visible; }
+.arbolMece { transform-origin: 50px 108px; animation: mecer 3.2s ease-in-out infinite; }
+@keyframes mecer { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.bolaP { animation: brillo 1.8s ease-in-out infinite; }
+.bolaP circle { filter: drop-shadow(0 0 0 rgba(212,240,58,0)); }
+@keyframes brillo { 0%,100% { opacity: 1; filter: none; } 50% { opacity: .8; filter: brightness(1.35) drop-shadow(0 0 3px rgba(232,255,106,.9)); } }
+.bolaP:nth-child(3n) circle { fill: #e8ff6a; }
+.estrellaP { transform-origin: 50px 16px; animation: estrellaGira 4s linear infinite; filter: drop-shadow(0 0 4px rgba(255,212,59,.9)); }
+@keyframes estrellaGira { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(1.15); } 100% { transform: rotate(360deg) scale(1); } }

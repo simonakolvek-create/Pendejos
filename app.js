@@ -2033,11 +2033,35 @@ function tarjetaNavidad() {
   const enAdviento = mes === "12" && dia <= 24;
   const titulo = d === 0 ? "🎄 ¡Feliz Navidad, Pendejos! 🎅" : d === 1 ? "🎅 ¡Mañana es Navidad!" : d > 300 ? "🥂 ¡Feliz año nuevo!" : `🎄 Faltan <b>${d}</b> días para Navidad`;
   const nav = st.navidad;
-  return `<section class="navidad">
+  return `<section class="navidad conArbol">
     ${nieveHTML()}
+    ${arbolPadel()}
     <div class="navTitulo">${titulo}</div>
     ${nav.intercambio_activo ? `<div class="navBotones"><button class="btn" data-intercambio="1">🎁 Intercambio</button></div>` : ""}
   </section>`;
+}
+
+// Árbol de Navidad hecho de pelotas de pádel 🎾🎄
+function arbolPadel() {
+  const filas = [1, 2, 3, 4];
+  const R = 9, paso = 19;
+  let bolas = "", k = 0;
+  filas.forEach((n, f) => {
+    const y = 30 + f * 17;
+    const x0 = 50 - ((n - 1) * paso) / 2;
+    for (let i = 0; i < n; i++) {
+      const x = x0 + i * paso;
+      bolas += `<g class="bolaP" style="animation-delay:${(k++ * 0.23).toFixed(2)}s" transform="translate(${x} ${y})">
+        <circle r="${R}" fill="#d4f03a"/><path d="M-6.5,-6 Q0,0 -6.5,6 M6.5,-6 Q0,0 6.5,6" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`;
+    }
+  });
+  return `<svg class="arbolPadel" viewBox="0 0 100 112" aria-hidden="true">
+    <g class="arbolMece">
+      <polygon class="estrellaP" points="50,4 53.5,12.5 62.5,13 55.5,18.5 58,27 50,22 42,27 44.5,18.5 37.5,13 46.5,12.5" fill="#ffd43b"/>
+      ${bolas}
+      <rect x="44" y="96" width="12" height="13" rx="2" fill="#7a4a2a"/>
+    </g>
+  </svg>`;
 }
 
 // ---------- Adviento ----------
