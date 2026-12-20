@@ -661,17 +661,18 @@ function vistaRanking() {
 // ---------- Clima de Madrid (Open-Meteo, sin clave) ----------
 const ICONO_CLIMA = (c) => (c === 0 ? "☀️" : c <= 2 ? "🌤️" : c === 3 ? "☁️" : c <= 48 ? "🌫️" : c <= 57 ? "🌦️" : c <= 67 ? "🌧️" : c <= 77 ? "❄️" : c <= 82 ? "🌧️" : c <= 86 ? "🌨️" : "⛈️");
 function climaTexto() {
+  if (!st.clima) {
+    try { const g = JSON.parse(sessionStorage.getItem("pdj_clima") || "null"); if (g && Date.now() - g.t < 30 * 60e3) st.clima = g; } catch {}
+  }
   const c = st.clima;
-  if (!c) { cargarClima(); return ""; }
+  if (!c || Date.now() - c.t > 30 * 60e3) setTimeout(cargarClima, 0);
+  if (!c) return "";
   return `${ICONO_CLIMA(c.code)} ${Math.round(c.temp)}° Madrid`;
 }
 let climaPidiendo = false;
 async function cargarClima() {
   if (climaPidiendo) return;
-  try {
-    const g = JSON.parse(sessionStorage.getItem("pdj_clima") || "null");
-    if (g && Date.now() - g.t < 30 * 60e3) { st.clima = g; const el = document.getElementById("clima"); if (el) el.textContent = climaTexto(); return; }
-  } catch {}
+  if (st.clima && Date.now() - st.clima.t < 30 * 60e3) return;
   climaPidiendo = true;
   try {
     const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=40.4168&longitude=-3.7038&current=temperature_2m,weather_code&timezone=Europe%2FMadrid");
