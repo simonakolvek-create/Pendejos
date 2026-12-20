@@ -3017,7 +3017,7 @@ function seccionCromos() {
     <div class="mesNav"><h2>🃏 Los jugadores</h2>${yo ? `<label class="btn primario chico">${yo.foto_padel_ruta ? "📷 Cambiar mi foto" : "📷 Subir mi foto"}<input type="file" accept="image/*" hidden id="subirCromo"></label>` : ""}</div>
     <p class="sub" style="margin-top:-6px">Cada quien sube una foto jugando pádel. 🎾</p>
     <div class="cromos">${st.amigos.map((a) => {
-      const url = a.foto_padel_ruta && st.urls[a.foto_padel_ruta];
+      const url = (a.foto_padel_ruta && st.urls[a.foto_padel_ruta]) || (a.foto_ruta && st.urls[a.foto_ruta]);
       const r = rank.find((x) => x.id === a.id);
       return `<button class="cromo" data-perfil="${a.id}">
         <div class="cromoFoto" ${url ? `style="background-image:url('${esc(url)}')"` : ""}>${url ? "" : `<span>🎾</span>`}</div>
