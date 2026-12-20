@@ -165,7 +165,7 @@ input[type=radio] { accent-color: var(--naranja); }
 .portada h2 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em; text-transform: none; }
 .portada p { margin: 6px 0 0; opacity: .9; }
 .portada .chico { position: absolute; top: 12px; right: 12px; padding: 5px 12px; font-size: .8rem; background: rgba(255,255,255,.92); color: var(--negro); border: 0; }
-.widgets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.widgets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
 .widget { text-align: left; background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .widget small { font-size: .68rem; color: var(--gris); text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
 .widget b { font-size: .98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

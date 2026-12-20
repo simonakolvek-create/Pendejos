@@ -664,7 +664,6 @@ function vistaInicio() {
   const portada = ini?.portada_ruta && st.urls[ini.portada_ruta];
   const prox = st.partidos.find((p) => !yaPaso(p));
   const cumple = st.amigos.filter((a) => a.cumple_mes).map((a) => ({ a, d: diasHastaCumple(a) })).sort((x, y) => x.d - y.d)[0];
-  const lider = calcularRanking(hoy.slice(0, 4)).tabla[0];
   const cuando = (d) => (d === 0 ? "¡Hoy!" : d === 1 ? "Mañana" : `En ${d} días`);
 
   const mesHoy = Number(hoy.slice(5, 7));
@@ -685,11 +684,6 @@ function vistaInicio() {
         <b>${cumple ? esc(cumple.a.nombre) : "—"}</b>
         <span>${cumple ? `🎂 ${cuando(cumple.d)}` : "Agrega fechas"}</span>
       </button>
-      <button class="widget oscuro" data-tab-ir="ranking">
-        <small>Líder ${hoy.slice(0, 4)}</small>
-        <b>${lider ? esc(nombre(lider.id)) : "—"}</b>
-        <span>${lider ? `🏆 ${lider.g} victoria${lider.g === 1 ? "" : "s"}` : "Sin resultados aún"}</span>
-      </button>
     </div>
     ${pendienteVoto ? `<button class="bannerVoto" data-mvp="${pendienteVoto}"><i class="estrella">⭐</i> <b>Vota al mejor jugador ${pendienteVoto === hoy ? "de hoy" : "de " + fechaLarga(pendienteVoto).toLowerCase()}</b><span>Votar →</span></button>` : ""}
     ${hayResumen ? `<button class="bannerResumen" data-resumen="${anioResumen}">✨ <b>Ya está el Resumen ${anioResumen}</b><span>Toca para verlo →</span></button>` : ""}
@@ -707,24 +701,6 @@ function vistaInicio() {
     ${tarjetaNavidad()}
     <div class="fraseDia"><small>✨ FRASE DEL DÍA</small><p>${esc(fraseDelDia())}</p></div>
     ${tarjetaPregunta()}
-
-    <section class="tarjeta">
-      <div class="mesNav">
-        <h2>🤪 Pendejaditas</h2>
-        ${st.esAdmin ? `<button class="btn primario" id="nuevaPub">+ Publicar</button>` : ""}
-      </div>
-      ${st.publicaciones.length ? st.publicaciones.map((x) => `
-        <article class="pub">
-          ${x.imagen_ruta && st.urls[x.imagen_ruta] ? `<img src="${esc(st.urls[x.imagen_ruta])}" alt="">` : ""}
-          ${x.texto ? `<p>${esc(x.texto).replace(/\n/g, "<br>")}</p>` : ""}
-          ${st.extras ? barraReacciones("pub", x.id) : ""}
-          <div class="pubPie">
-            <small>${x.fijada ? "📌 Fijada · " : ""}${fechaCorta(x.creado_en.slice(0, 10))}</small>
-            ${st.esAdmin ? `<button class="enlace" data-pub="${x.id}">Editar</button>` : ""}
-          </div>
-        </article>`).join("")
-        : `<p class="vacio">${st.esAdmin ? "Publica avisos, fotos del grupo o lo que quieras." : "Todavía no hay publicaciones."}</p>`}
-    </section>
 
     ${tarjetaChismes()}`;
 }
