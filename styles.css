@@ -648,3 +648,7 @@ body.enChat main { padding-bottom: calc(env(safe-area-inset-bottom) + 150px); }
 .fraseDia small { color: #7a4b00; font-weight: 800; letter-spacing: .08em; }
 .fraseDia p { font-size: 1.25rem; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; margin-top: 6px; position: relative; }
 .fComilla { position: absolute; right: 10px; top: -18px; font-size: 7rem; font-weight: 900; color: rgba(255,255,255,.45); line-height: 1; font-family: Georgia, serif; }
+.fraseDia { text-align: center; padding: 20px 18px; }
+.fraseDia p { margin-left: auto; margin-right: auto; max-width: 30ch; }
+.fComilla { right: auto; left: 50%; transform: translateX(-50%); top: -26px; font-size: 8rem; color: rgba(255,255,255,.4); }
+.fComilla { left: 12px; transform: none; top: -22px; font-size: 6.5rem; color: rgba(255,255,255,.35); }
