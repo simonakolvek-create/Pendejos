@@ -730,3 +730,9 @@ body.enChat main { padding-bottom: calc(env(safe-area-inset-bottom) + 150px); }
 .fdTexto b { font-size: 1.15rem; }
 .fdTexto span { font-size: .85rem; opacity: .9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fdVer { position: absolute; right: 12px; bottom: 14px; font-style: normal; font-weight: 800; font-size: .8rem; background: rgba(255,255,255,.92); color: #141413; padding: 5px 11px; border-radius: 99px; }
+/* Foto del día: se ve completa y nítida */
+.fotoDia { height: auto; aspect-ratio: 4 / 3.4; max-height: 340px; animation: none; background: #1d1d1b; }
+.fdImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; animation: kenBurns 16s ease-in-out infinite alternate; }
+@keyframes kenBurns { from { transform: scale(1); } to { transform: scale(1.07); } }
+.fotoDia::before { z-index: 1; background: linear-gradient(to top, rgba(20,20,19,.8) 0%, rgba(20,20,19,.25) 28%, rgba(20,20,19,0) 45%); }
+.fdTexto, .fdVer { z-index: 2; }

@@ -733,7 +733,8 @@ function vistaInicio() {
       </button>
     </div>
     ${pendienteVoto ? `<button class="bannerVoto" data-mvp="${pendienteVoto}"><i class="estrella">⭐</i> <b>Vota al mejor jugador ${pendienteVoto === hoy ? "de hoy" : "de " + fechaLarga(pendienteVoto).toLowerCase()}</b><span>Votar →</span></button>` : ""}
-    ${fotoDia ? `<button class="fotoDia" data-fotodia="${fotoDia.id}" style="background-image:url('${esc(st.urls[fotoDia.ruta])}')">
+    ${fotoDia ? `<button class="fotoDia" data-fotodia="${fotoDia.id}">
+      <img class="fdImg" src="${esc(st.urls[fotoDia.ruta])}" alt="">
       <div class="fdTexto"><small>📸 FOTO DEL DÍA</small><b>${haceTiempo(fotoDia.fecha || fotoDia.creado_en?.slice(0, 10))}</b>${fotoDia.descripcion ? `<span>${esc(fotoDia.descripcion)}</span>` : ""}</div>
       <i class="fdVer">Ver →</i>
     </button>` : `    <section class="portada ${portada ? "conImagen" : ""}" ${portada ? `style="background-image:url('${esc(portada)}')"` : ""}>
