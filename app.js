@@ -720,7 +720,6 @@ function vistaInicio() {
   const fechaHoy = (() => { const f = fechaLarga(hoy); return f[0].toUpperCase() + f.slice(1); })();
   return `
     <div class="lineaHoy"><span>📅 ${fechaHoy}</span><span id="clima">${climaTexto()}</span></div>
-    ${tarjetaNavidad()}
     <div class="widgets">
       <button class="widget" data-tab-ir="calendario" ${prox ? `data-fecha="${prox.fecha}"` : ""}>
         <small>Próximo plan</small>
@@ -733,6 +732,7 @@ function vistaInicio() {
         <span>${cumple ? `🎂 ${cuando(cumple.d)}` : "Agrega fechas"}</span>
       </button>
     </div>
+    ${tarjetaNavidad()}
     ${pendienteVoto ? `<button class="bannerVoto" data-mvp="${pendienteVoto}"><i class="estrella">⭐</i> <b>Vota al mejor jugador ${pendienteVoto === hoy ? "de hoy" : "de " + fechaLarga(pendienteVoto).toLowerCase()}</b><span>Votar →</span></button>` : ""}
     ${fotoDia ? `<button class="fotoDia" data-fotodia="${fotoDia.id}">
       <img class="fdImg" src="${esc(st.urls[fotoDia.ruta])}" alt="">
