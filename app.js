@@ -720,6 +720,7 @@ function vistaInicio() {
   const fechaHoy = (() => { const f = fechaLarga(hoy); return f[0].toUpperCase() + f.slice(1); })();
   return `
     <div class="lineaHoy"><span>📅 ${fechaHoy}</span><span id="clima">${climaTexto()}</span></div>
+    ${tarjetaNavidad()}
     <div class="widgets">
       <button class="widget" data-tab-ir="calendario" ${prox ? `data-fecha="${prox.fecha}"` : ""}>
         <small>Próximo plan</small>
@@ -747,7 +748,6 @@ function vistaInicio() {
     ${tarjetaLiga()}
 
     ${C.grupoWhatsApp ? `<a class="btn wa ancho irGrupo" href="${esc(C.grupoWhatsApp)}" target="_blank" rel="noopener">💬 Ir al grupo de WhatsApp</a>` : ""}
-    ${tarjetaNavidad()}
     <div class="fraseDia"><span class="fComilla">“</span><small>✨ FRASE DEL DÍA</small><p>${esc(fraseDelDia())}</p></div>
     ${tarjetaPregunta()}
 
