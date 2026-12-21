@@ -734,6 +734,7 @@ function vistaInicio() {
     </div>
     ${tarjetaNavidad()}
     ${pendienteVoto ? `<button class="bannerVoto" data-mvp="${pendienteVoto}"><i class="estrella">⭐</i> <b>Vota al mejor jugador ${pendienteVoto === hoy ? "de hoy" : "de " + fechaLarga(pendienteVoto).toLowerCase()}</b><span>Votar →</span></button>` : ""}
+    ${tarjetaLiga()}
     ${fotoDia ? `<button class="fotoDia" data-fotodia="${fotoDia.id}">
       <img class="fdImg" src="${esc(st.urls[fotoDia.ruta])}" alt="">
       <div class="fdTexto"><small>📸 FOTO DEL DÍA</small><b>${haceTiempo(fotoDia.fecha || fotoDia.creado_en?.slice(0, 10))}</b>${fotoDia.descripcion ? `<span>${esc(fotoDia.descripcion)}</span>` : ""}</div>
@@ -745,7 +746,6 @@ function vistaInicio() {
       </div>
       ${st.esAdmin ? `<button class="btn chico" id="editarPortada">✏️ Editar</button>` : ""}
     </section>`}
-    ${tarjetaLiga()}
 
     ${C.grupoWhatsApp ? `<a class="btn wa ancho irGrupo" href="${esc(C.grupoWhatsApp)}" target="_blank" rel="noopener">💬 Ir al grupo de WhatsApp</a>` : ""}
     <div class="fraseDia"><span class="fComilla">“</span><small>✨ FRASE DEL DÍA</small><p>${esc(fraseDelDia())}</p></div>
